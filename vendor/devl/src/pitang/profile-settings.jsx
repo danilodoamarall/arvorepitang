@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/profile-settings by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import { ArrowLeftIcon, CheckIcon, UploadIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
@@ -293,6 +294,7 @@ export function ProfileSettings({ p, route, go, save: commit, notify }) {
           </AnimatePresence>
         }
       >
+        <ThemeSlot />
         <h1 className="font-semibold text-2xl tracking-tight">
           {create ? "Criar perfil" : "Meu perfil"}
         </h1>

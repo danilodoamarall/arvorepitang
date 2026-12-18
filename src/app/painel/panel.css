@@ -357,3 +357,36 @@
     white-space: pre-wrap;
   }
 }
+
+.pitang .theme-slot {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.pitang :is(.members-page, .settings-page) > .theme-slot {
+  float: right;
+}
+.pitang aside button[aria-current="page"],
+.pitang nav button[aria-current="page"] {
+  background-color: var(--primary-soft);
+  color: var(--primary-ink);
+}
+.pitang button[aria-current="page"] .tabular-nums {
+  color: inherit;
+}
+.pitang .tracker header h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-height: 590px) {
+  .pitang :is(.members-page, .settings-page) > .theme-slot {
+    margin-block: -4px;
+  }
+}
+@media (max-width: 420px) {
+  .pitang :is(.story, .tracker) header { gap: 6px; padding-inline: 8px; }
+  .pitang .tracker header h1 { font-size: 13px; }
+}

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <main lang="pt-BR" className="pitang antialiased" data-theme-scope="">
+    <main data-pitang="" lang="pt-BR" className="pitang antialiased" data-theme-scope="">
       <Panel />
     </main>
   );

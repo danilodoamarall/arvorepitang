@@ -13,7 +13,7 @@ import {
   importV3,
   report,
 } from "../../../../src/app/painel/workspace";
-import { Picker, links, Portrait } from "./navigation";
+import { Picker, links, Portrait, ThemeTarget, ThemeSlot } from "./navigation";
 import { Rating, Actions } from "./editors";
 import { IssueTracker } from "./issue-tracker";
 import { RevenueStory } from "./revenue-overview";
@@ -239,6 +239,7 @@ function Workspace({ db: initial, invite }) {
       ) : (
         <div className="flex h-full items-center justify-center">
           <div className="flex w-72 flex-col items-center gap-5 text-center">
+            <ThemeSlot />
             <Portrait p={p} className="size-16" />
             <h1 className="text-xl font-semibold">{p.name}</h1>
             <p className="text-sm text-muted-foreground">
@@ -303,8 +304,8 @@ function Workspace({ db: initial, invite }) {
     </div>
   );
 }
-window.mountPitang = (host) => {
+window.mountPitang = (host, setThemeSlot) => {
   const root = createRoot(host);
-  root.render(<Panel />);
+  root.render(<ThemeTarget.Provider value={setThemeSlot}><Panel /></ThemeTarget.Provider>);
   return () => root.unmount();
 };

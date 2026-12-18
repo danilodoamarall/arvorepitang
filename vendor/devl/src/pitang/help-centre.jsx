@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/help-centre by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
@@ -947,6 +948,7 @@ export function HelpCentre({ go: navigate }) {
             <span className="size-1.5 rounded-full bg-success" /> Guia da
             avaliação
           </span>
+          <ThemeSlot />
           {view.name !== "home" && (
             <Button
               aria-label="Busca"

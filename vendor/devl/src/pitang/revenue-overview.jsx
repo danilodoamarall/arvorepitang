@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/revenue-overview by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import {
   ArrowDownRightIcon,
   ArrowUpRightIcon,
@@ -90,10 +91,10 @@ const KINDS = {
   },
 };
 const SHADES = [
-  "bg-foreground",
-  "bg-foreground/55",
-  "bg-foreground/32",
-  "bg-foreground/16",
+  "bg-(--primary-ink)",
+  "bg-(--primary-ink)/55",
+  "bg-(--primary-ink)/32",
+  "bg-(--primary-ink)/16",
 ];
 const percent = (n) => `${n < 0 ? "−" : "+"}${Math.abs(n * 100).toFixed(0)}%`;
 const tone = (n) =>
@@ -541,7 +542,7 @@ function StoryChart({ model, handlers, cardId }) {
           className="flex items-center gap-4 pb-0.5 text-muted-foreground text-xs"
         >
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-4 rounded-full bg-foreground" />
+            <span className="h-0.5 w-4 rounded-full bg-(--primary-ink)" />
             Resultado
           </span>
           {prevValues && (
@@ -615,12 +616,12 @@ function StoryChart({ model, handlers, cardId }) {
                 </clipPath>
                 <linearGradient id={fadeId} x1="0" x2="0" y1="0" y2="1">
                   <stop
-                    className="[stop-color:var(--color-foreground)]"
+                    className="[stop-color:var(--primary-ink)]"
                     offset="0%"
                     stopOpacity={0.09}
                   />
                   <stop
-                    className="[stop-color:var(--color-foreground)]"
+                    className="[stop-color:var(--primary-ink)]"
                     offset="100%"
                     stopOpacity={0}
                   />
@@ -731,7 +732,7 @@ function StoryChart({ model, handlers, cardId }) {
                 />
                 <motion.path
                   animate={{ d: line }}
-                  className="fill-none stroke-foreground"
+                  className="fill-none stroke-(--primary-ink)"
                   initial={false}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -779,7 +780,7 @@ function StoryChart({ model, handlers, cardId }) {
               {showCrosshair ? (
                 <g>
                   <line
-                    className="stroke-foreground/25"
+                    className="stroke-(--primary-ink)/25"
                     x1={x(active)}
                     x2={x(active)}
                     y1={pad.t - 4}
@@ -795,7 +796,7 @@ function StoryChart({ model, handlers, cardId }) {
                     />
                   )}
                   <circle
-                    className="fill-foreground stroke-background"
+                    className="fill-(--primary-ink) stroke-background"
                     cx={x(active)}
                     cy={y(values[active])}
                     r={4.5}
@@ -805,7 +806,7 @@ function StoryChart({ model, handlers, cardId }) {
               ) : (
                 <motion.circle
                   animate={{ opacity: 1 }}
-                  className="fill-foreground stroke-background"
+                  className="fill-(--primary-ink) stroke-background"
                   cx={x(n - 1)}
                   cy={y(values[n - 1])}
                   initial={{ opacity: 0 }}
@@ -1293,6 +1294,7 @@ export function RevenueStory({ s, p, go, open, copy }) {
             >
               {p.demo ? "Demonstração" : "Olá, " + p.name.split(/\s+/)[0]}
             </span>
+            <ThemeSlot />
             <Menu>
               <MenuTrigger
                 render={

@@ -22,7 +22,7 @@ export function ThemeHotkey() {
       if (event.key !== "d" && event.key !== "D") return;
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat)
         return;
-      if (isEditableTarget(event.target)) return;
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
       toggleTheme();
     };
 

@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/team-roles by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import { ArrowLeftIcon, EllipsisIcon, UserIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -329,6 +330,7 @@ export function TeamRoles({ p, db, go, route, choose }) {
       onNavigate={onNavigate}
     >
       <div className="mx-auto w-full members-page max-w-2xl px-6 py-10 md:px-10">
+        <ThemeSlot />
         <h1 className="font-semibold text-2xl tracking-tight">
           {profiles ? "Perfis" : "Meu time"}
         </h1>

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function IntakeSurveyPage() {
   return (
-    <main lang="pt-BR" className={cn(inter.className, styles.preview, "min-h-svh")}>
+    <main data-pitang="" lang="pt-BR" className={cn(inter.className, styles.preview, "min-h-svh")}>
       <div className="px-4 sm:px-8">
         <IntakeSurvey />
       </div>

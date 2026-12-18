@@ -3,6 +3,7 @@
 import { animate, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { AssessmentResult } from "@/lib/pitang-assessment";
+import { PitangTheme } from "@/components/pitang-theme";
 import styles from "./assessment-results.module.css";
 
 // Independent rendering based on the public React Bits Stats 15 preview.
@@ -63,6 +64,7 @@ export function AssessmentResults({ result, onReview }: {
       <div className={styles.layout}>
         <div className={styles.content}>
           <div>
+            <PitangTheme />
             <h1 id="resultado-titulo" ref={title} tabIndex={-1}>
               <span>{name},</span> seu resultado na Pitang
             </h1>
@@ -104,7 +106,7 @@ export function AssessmentResults({ result, onReview }: {
             {excluded > 0 ? `${excluded} sem vivência` : `${total} ${subject}`} ·{" "}
             <span className="whitespace-nowrap">
               <button type="button" onClick={onReview}>Revisar respostas</button>{" · "}
-              <a className="font-medium text-white underline underline-offset-3" href="/painel?origem=avaliacao">Abrir painel</a>
+              <a className="font-medium text-(--primary-ink) underline underline-offset-3" href="/painel?origem=avaliacao">Abrir painel</a>
             </span>
           </p>
         </div>

@@ -1,6 +1,8 @@
 // Adapted from https://devl.dev/raw/pour-hero.tsx — Sean Brydon, MIT (vendor/devl/LICENSE).
 "use client";
 
+import { PitangTheme } from "@/components/pitang-theme";
+
 import { ArrowRight, CirclePlay, RotateCcw } from "lucide-react";
 import { animate, motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
 import {
@@ -379,7 +381,7 @@ function PourButton({ href, children, reduce }: { href: string; children: ReactN
 
   return (
     <a
-      className="group/pour relative isolate inline-flex h-12 shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-full px-6 font-medium text-lime-950 text-sm outline-none [-webkit-tap-highlight-color:transparent] hover:[--liquid:var(--color-lime-400)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:hover:[--liquid:var(--color-lime-300)]"
+      className="group/pour relative isolate inline-flex h-12 shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-full px-6 font-medium text-primary-foreground text-sm outline-none [-webkit-tap-highlight-color:transparent] hover:[--liquid:var(--primary-hover)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       data-pressed={pressed ? "" : undefined}
       href={href}
       onBlur={() => {
@@ -628,7 +630,7 @@ export function PourHeadline({ lines: headline, className, replay = 0, playful =
 
   return (
     <div
-      className={cn("relative [--liquid:var(--color-lime-500)] dark:[--liquid:var(--color-lime-400)]", toy && phase === "settled" && "cursor-pointer")}
+      className={cn("relative [--liquid:var(--primary-ink)]", toy && phase === "settled" && "cursor-pointer")}
       onClick={toy && phase === "settled" ? again : undefined}
       onPointerLeave={toy ? () => setHovering(false) : undefined}
       onPointerMove={
@@ -709,10 +711,11 @@ export function PourHero({ headline, description, primaryAction, secondaryAction
   return (
     <section
       className={cn(
-        "relative isolate w-full overflow-hidden bg-background text-foreground [--liquid:var(--color-lime-500)] dark:[--liquid:var(--color-lime-400)]",
+        "relative isolate w-full overflow-hidden bg-background text-foreground [--liquid:var(--primary)]",
         className,
       )}
     >
+      <PitangTheme />
       <div className="mx-auto flex min-h-[600px] w-full max-w-[1100px] flex-col justify-center px-6 pt-32 pb-16 sm:min-h-[704px] sm:px-12 sm:pt-36 sm:pb-20">
         <PourHeadline className="max-w-[15ch] text-balance sm:max-w-none" lines={headline} replay={replays} />
         <p className="mt-6 max-w-[36rem] text-pretty text-base text-muted-foreground sm:mt-8 sm:text-lg">{description}</p>

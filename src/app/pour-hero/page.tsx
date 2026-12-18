@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PourHeroPage() {
   return (
-    <main lang="pt-BR" className={cn(inter.className, styles.preview)}>
+    <main data-pitang="" lang="pt-BR" className={cn(inter.className, styles.preview)}>
       <PourHero
         headline={["Suas competências.", "Seu próximo passo."]}
         description="Na autoavaliação da Pitang, conte como você trabalha com IA no dia a dia. Veja seus pontos fortes e o que desenvolver no seu papel."

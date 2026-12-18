@@ -38,3 +38,20 @@
   .preview dialog { padding-block: 12px; }
   .preview dialog > div { margin-block: 8px; gap: 6px; }
 }
+
+.preview[data-pitang] section > :global(.pitang-theme) {
+  position: absolute;
+  z-index: 2;
+  top: max(16px, env(safe-area-inset-top));
+  right: 24px;
+  width: 40px;
+  height: 40px;
+}
+@media (max-height: 540px) {
+  .preview[data-pitang] section > :global(.pitang-theme) {
+    width: 32px;
+    height: 32px;
+    right: 16px;
+    top: 8px;
+  }
+}

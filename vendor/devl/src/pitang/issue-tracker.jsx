@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/issue-tracker by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -723,6 +724,7 @@ export function IssueTracker({
                     <Kbd>/</Kbd>
                   )}
                 </label>
+                <ThemeSlot />
                 <Button
                   size="sm"
                   aria-label={

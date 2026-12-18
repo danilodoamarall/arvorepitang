@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { PitangTheme } from "@/components/pitang-theme";
 import { AssessmentResults } from "@/components/assessment-results";
 import { type Answers, answered, questionsFor, resultsFor } from "@/lib/pitang-assessment";
 import { cn } from "@/lib/utils";
@@ -191,6 +192,7 @@ export function IntakeSurvey() {
             <span className="w-10 text-end text-muted-foreground text-xs tabular-nums">
               {done ? "Fim" : `${position}/${total}`}
             </span>
+            <PitangTheme />
           </div>
 
           <div data-survey-content className="relative min-h-[400px] sm:min-h-[380px]">
@@ -250,7 +252,7 @@ export function IntakeSurvey() {
                               aria-pressed={selected}
                               className={cn(
                                 "group flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm outline-none transition-[background-color,border-color,scale] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]",
-                                selected ? "border-foreground/70 bg-accent" : "hover:border-foreground/20 hover:bg-accent/40",
+                                selected ? "border-ring bg-(--primary-soft)" : "hover:border-foreground/20 hover:bg-accent/40",
                               )}
                               onClick={() => pick(option)}
                               type="button"
@@ -313,7 +315,7 @@ export function IntakeSurvey() {
                 >
                   <motion.span
                     animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                    className="flex size-12 items-center justify-center rounded-2xl bg-violet-500/12 text-violet-700 dark:text-violet-300"
+                    className="flex size-12 items-center justify-center rounded-2xl bg-(--primary-soft) text-(--primary-ink)"
                     initial={reduce ? false : { scale: 0.8, opacity: 0, rotate: -8 }}
                     transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.08 }}
                   >

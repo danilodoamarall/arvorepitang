@@ -1,5 +1,6 @@
 // Adapted from devl.dev/blocks/inset-shell by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
+import { ThemeSlot } from "./navigation";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -669,7 +670,7 @@ function ProjectOverview({ project, d, go }) {
                 )}
                 {tab === t.id && (
                   <motion.span
-                    className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-foreground"
+                    className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-(--primary-ink)"
                     layoutId="tab"
                     transition={spring}
                   />
@@ -1063,6 +1064,7 @@ export function InsetShell({ p, s, db, go, choose, open }) {
                     })}
                   </BreadcrumbList>
                 </Breadcrumb>
+                <ThemeSlot />
                 <div className="flex items-center gap-1.5">
                   <div className="me-1 hidden -space-x-1 @lg:flex">
                     {members.map((m) => (

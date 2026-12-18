@@ -1,0 +1,59 @@
+/* Also theme the panel's portalled menus and dialogs without affecting Studio. */
+:root:has([data-pitang]),
+main[data-pitang] {
+  --primary: #ce382f;
+  --primary-foreground: #fff;
+  --primary-hover: #b32e26;
+  --primary-ink: #b92f28;
+  --primary-soft: color-mix(in srgb, var(--primary-ink) 9%, transparent);
+  --ring: var(--primary-ink);
+  --chart-1: var(--primary-ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--ring);
+}
+
+:root.dark:has([data-pitang]), .dark main[data-pitang] {
+  --primary-ink: #ff786f;
+  --primary-soft: color-mix(in srgb, var(--primary-ink) 13%, transparent);
+}
+
+main[data-pitang] .pitang-theme {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  background: var(--card);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, transform 150ms;
+}
+/* Extend the touch target without enlarging the original block headers. */
+[data-survey-header] .pitang-theme { z-index: 1; }
+.pitang-theme::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
+}
+.pitang-theme > span { display: grid; }
+.pitang-theme > span:last-child,
+.dark .pitang-theme > span:first-child { display: none; }
+.dark .pitang-theme > span:last-child { display: grid; }
+@media (hover: hover) {
+  main[data-pitang] .pitang-theme:hover {
+    color: var(--primary-ink);
+    background: var(--primary-soft);
+  }
+}
+main[data-pitang] .pitang-theme:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pitang-theme:active { transform: scale(.94); }
+}
+@media print { main[data-pitang] .pitang-theme { display: none; } }

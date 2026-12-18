@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import {
   ChartSpline,
   Users,
@@ -180,4 +180,11 @@ export function useSize() {
     return () => window.removeEventListener("resize", change);
   }, []);
   return size;
+}
+
+// The Next.js shell owns the user's theme, including system changes and persistence.
+export const ThemeTarget = createContext(null);
+export function ThemeSlot() {
+  const target = useContext(ThemeTarget);
+  return <span ref={target} className="theme-slot" />;
 }

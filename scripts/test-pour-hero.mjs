@@ -229,3 +229,32 @@ test("Pitang assessment uses the selected path, excludes unavailable skills and 
   await page.waitForURL(origin + "/pour-hero");
   assert.deepEqual(errors, []);
 });
+
+test("Pitang · theme choice persists across routes and D answers the survey", async (t) => {
+  const server = await startCanvas(0);
+  t.after(() => server.close());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: "dark", reducedMotion: "reduce" });
+  page.setDefaultTimeout(10000);
+  const base = "http://127.0.0.1:" + server.port;
+  const toggle = (mode) => page.getByRole("button", { name: "Ativar modo " + mode });
+  await page.goto(base + "/pour-hero");
+  await toggle("claro").press("Enter");
+  await toggle("escuro").waitFor();
+  await page.getByRole("link", { name: "Iniciar autoavaliação" }).click();
+  await page.locator("[data-survey-stage]:focus").waitFor();
+  await toggle("escuro").waitFor();
+  await page.keyboard.press("d");
+  await page.getByRole("heading", { name: "Qual é o seu nível atual?" }).waitFor();
+  await toggle("escuro").waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Qual é o seu nível atual?" }).waitFor();
+  await toggle("escuro").click();
+  await toggle("claro").waitFor();
+  await page.goto(base + "/painel");
+  await toggle("claro").click();
+  await toggle("escuro").waitFor();
+  await page.reload();
+  await toggle("escuro").waitFor();
+});
