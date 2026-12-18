@@ -3,11 +3,73 @@
   height: 100dvh;
   overflow: hidden;
 }
-.pitang .workspace > div:first-child {
-  height: 100dvh;
+.pitang .workspace { display: flex; position: relative; }
+.pitang .panel-body { flex: 1; min-width: 0; height: 100%; }
+.pitang .panel-body > div:first-child { height: 100%; }
+.pitang .panel-rail { display: flex; width: 56px; font-size: 14px; line-height: 20px; }
+.pitang .panel-menu-button { display: none; }
+.pitang .panel-menu {
+  margin: auto;
+  padding: 0;
+  width: min(320px, calc(100% - 24px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--popover);
 }
-/* Preserve the catalog composition at its native size. On short viewports,
-   use the block's own mobile navigation and page the same content. */
+.pitang .panel-menu::backdrop { background: rgb(0 0 0 / 45%); }
+.pitang .panel-menu > div { padding: 8px; }
+.pitang .panel-menu nav { display: grid; margin-top: 4px; }
+.pitang .panel-menu nav button { display: flex; }
+.pitang .panel-menu nav button, .pitang .panel-menu-button {
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding-inline: 12px;
+  min-height: 40px;
+  font-size: 14px;
+  text-align: start;
+  border-radius: 8px;
+}
+.pitang :is(.panel-menu, .panel-rail) button:focus-visible,
+.pitang .panel-menu-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.pitang .panel-menu nav button:hover, .pitang .panel-menu-button:hover { background: var(--accent); }
+@media (max-height: 520px) and (min-width: 440px) {
+  .pitang .panel-menu { width: min(496px, calc(100% - 16px)); }
+  .pitang .panel-menu nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .pitang .panel-menu nav button { min-height: min(40px, 12dvh); gap: 6px; padding-inline: 6px; font-size: 13px; }
+}
+@media (max-height: 520px) and (max-width: 439px) {
+  .pitang .panel-menu nav button { min-height: min(36px, calc((100dvh - 80px) / 11)); }
+}
+@media (max-width: 767px), (max-height: 559px) {
+  .pitang .panel-rail, .pitang .panel-return { display: none; }
+  .pitang .panel-menu-button {
+    display: flex;
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-start: 4px;
+    justify-content: center;
+    z-index: 2;
+    padding: 0;
+    width: 40px;
+  }
+  .pitang .panel-body .journey-block main > header,
+  .pitang .panel-body .tracker section > header,
+  .pitang .panel-body .story header,
+  .pitang .panel-body > div > header { padding-inline-start: 48px; }
+  .pitang .panel-body .members-page, .pitang .panel-body .settings-page { padding-block-start: 12px; }
+  .pitang :is(.members-page, .settings-page) h1 { padding-inline-start: 32px; line-height: 32px; }
+  .pitang .panel-body .tracker > main { margin: 0; border: 0; border-radius: 0; }
+  .pitang .panel-body .journey-block > div { padding: 0; }
+  .pitang .panel-body .journey-block > div > main { border: 0; border-radius: 0; }
+}
+/* Keep the overview paginated on compact screens. */
 .pitang .story-content:not([data-count="1"]) {
   min-height: 0;
   height: 100%;
@@ -26,21 +88,6 @@
   height: auto;
 }
 @media (max-height: 560px) {
-  .pitang .story aside,
-  .pitang
-    :is(
-      [data-screen="time"],
-      [data-screen="perfis"],
-      [data-screen="perfil"],
-      [data-screen="criar"]
-    )
-    aside {
-    display: none;
-  }
-  .pitang .story .mobile-nav,
-  .pitang .workspace :is(.profile-block, .members) .md\:hidden {
-    display: flex;
-  }
   .pitang .story-content {
     padding: 8px 16px;
     gap: 8px;
@@ -183,12 +230,6 @@
   margin-top: 12px;
 }
 @media (max-height: 580px) {
-  .pitang :is(.members, .profile-block) .md\:hidden {
-    display: block;
-  }
-  .pitang :is(.members, .profile-block) .md\:hidden > div:first-child {
-    display: none;
-  }
   .pitang .settings-page {
     padding: 8px 16px;
   }
@@ -297,14 +338,6 @@
   }
 }
 @media (max-height: 599px) {
-  .pitang .journey-block aside[aria-label="Barra lateral"],
-  .pitang .journey-block button[aria-label$="barra lateral"],
-  .pitang .tracker > aside {
-    display: none;
-  }
-  .pitang :is(.journey-block, .tracker) button[aria-label="Abrir menu"] {
-    display: inline-flex;
-  }
   .pitang .journey-page[data-parts="4"] :is(dt, dd) {
     min-height: 24px;
   }
@@ -349,6 +382,7 @@
     overflow: visible;
   }
   .pitang .workspace > :not(.print-report),
+  .pitang .workspace .panel-menu-button,
   [data-base-ui-portal] {
     display: none;
   }

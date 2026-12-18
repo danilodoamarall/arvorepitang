@@ -1,9 +1,9 @@
 // Adapted from devl.dev/blocks/team-roles by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
 import { ThemeSlot } from "./navigation";
-import { ArrowLeftIcon, EllipsisIcon, UserIcon } from "lucide-react";
+import { EllipsisIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ const avatarHues = {
   indigo: "from-indigo-400 to-violet-700",
   orange: "from-orange-300 to-red-500",
 };
-import { links, Portrait, Pager, useSize } from "./navigation";
+import { Portrait, Pager, useSize } from "./navigation";
 import {
   configured,
   summary,
@@ -38,37 +38,6 @@ import {
   normalize,
 } from "../../../../src/app/painel/workspace";
 import { Radar, tones, Dialog } from "./parts";
-export const navGroups = [
-  {
-    label: "Conta",
-    items: [
-      {
-        id: "perfil",
-        label: "Meu perfil",
-        icon: <UserIcon className="size-4" />,
-      },
-      ...links
-        .filter((l) => ["perfis", "lideranca", "ajuda"].includes(l.id))
-        .map((l) => ({ ...l, icon: <l.icon className="size-4" /> })),
-    ],
-  },
-  {
-    label: "Pitang",
-    items: links
-      .filter((l) =>
-        [
-          "visao",
-          "jornada",
-          "competencias",
-          "plano",
-          "stack",
-          "time",
-          "avaliacao",
-        ].includes(l.id),
-      )
-      .map((l) => ({ ...l, icon: <l.icon className="size-4" /> })),
-  },
-];
 function initials(name) {
   return name
     .split(/\s+/)
@@ -79,121 +48,6 @@ function initials(name) {
 }
 function plural(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
-}
-function RidgelineShell({ active, onNavigate, children, className, p }) {
-  const pillsRef = useRef(null);
-  useEffect(() => {
-    const scroller = pillsRef.current;
-    const el = scroller?.querySelector(`[data-section="${active}"]`);
-    if (!scroller || !el || scroller.scrollWidth <= scroller.clientWidth)
-      return;
-    scroller.scrollLeft = el.offsetLeft - 16;
-  }, [active]);
-  return (
-    <div
-      className={cn(
-        "flex h-[760px] w-full bg-background text-foreground",
-        className,
-      )}
-    >
-      <aside className="hidden w-60 shrink-0 flex-col border-r bg-muted/30 px-3 py-4 md:flex">
-        <button
-          className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-muted-foreground text-sm outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => onNavigate("visao")}
-          type="button"
-        >
-          <ArrowLeftIcon className="size-4" />
-          Voltar à Pitang
-        </button>
-        <nav aria-label="Configurações" className="flex flex-col">
-          {navGroups.map((group) => (
-            <div className="flex flex-col" key={group.label}>
-              <span className="px-2 pt-5 pb-1.5 font-medium text-muted-foreground text-xs">
-                {group.label}
-              </span>
-              <div className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
-                  const current = item.id === active;
-                  return (
-                    <button
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        "flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
-                        current
-                          ? "bg-accent font-medium text-foreground"
-                          : "text-foreground/80 hover:bg-accent/60",
-                      )}
-                      key={item.id}
-                      onClick={() => onNavigate?.(item.id)}
-                      type="button"
-                    >
-                      {item.icon}
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto flex items-center gap-2.5 px-2 pt-4">
-          <Portrait p={p} />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium text-sm">{p.name}</span>
-            <span className="truncate text-muted-foreground text-xs">
-              {p.project || "Pitang"}
-            </span>
-          </span>
-        </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="md:hidden">
-          <div className="flex h-12 items-center gap-2 border-b px-4">
-            <button
-              aria-label="Voltar à Pitang"
-              className="-ms-1.5 flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => onNavigate("visao")}
-              type="button"
-            >
-              <ArrowLeftIcon className="size-4" />
-            </button>
-            <span className="font-medium text-sm">Configurações</span>
-          </div>
-          <nav
-            aria-label="Configurações"
-            className="overflow-x-auto border-b px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            ref={pillsRef}
-          >
-            <div className="flex w-max gap-1.5">
-              {navGroups
-                .flatMap((g) => g.items)
-                .map((item) => {
-                  const current = item.id === active;
-                  return (
-                    <button
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        "flex h-7 cursor-pointer items-center rounded-full px-3 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                        current
-                          ? "bg-foreground font-medium text-background"
-                          : "bg-muted text-muted-foreground hover:text-foreground",
-                      )}
-                      data-section={item.id}
-                      key={item.id}
-                      onClick={() => onNavigate?.(item.id)}
-                      type="button"
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-            </div>
-          </nav>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-      </div>
-    </div>
-  );
 }
 function PersonAvatar({ name, hue }) {
   return (
@@ -244,7 +98,6 @@ export { RoleSelect };
 export function TeamRoles({ p, db, go, route, choose }) {
   const profiles = route === "perfis",
     currentUserId = p.id,
-    onNavigate = go,
     className = "members";
   const all = db.people.map((a) => ({
     ...a,
@@ -323,12 +176,7 @@ export function TeamRoles({ p, db, go, route, choose }) {
   };
   const inviteError = null;
   return (
-    <RidgelineShell
-      active={route}
-      p={p}
-      className={className}
-      onNavigate={onNavigate}
-    >
+    <div className={className}>
       <div className="mx-auto w-full members-page max-w-2xl px-6 py-10 md:px-10">
         <ThemeSlot />
         <h1 className="font-semibold text-2xl tracking-tight">
@@ -528,6 +376,6 @@ export function TeamRoles({ p, db, go, route, choose }) {
           </Dialog>
         )}
       </div>
-    </RidgelineShell>
+    </div>
   );
 }

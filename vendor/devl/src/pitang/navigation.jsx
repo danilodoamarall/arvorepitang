@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useRef, createContext, useContext, useEffect, useState } from "react";
 import {
   ChartSpline,
   Users,
@@ -11,6 +11,8 @@ import {
   Route,
   LayoutGrid,
   MenuIcon,
+  SettingsIcon,
+  XIcon,
   ChevronLeft,
   ChevronRight,
   SearchIcon,
@@ -24,7 +26,13 @@ import {
   DialogHeader,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
+import {
+  Tooltip,
+  TooltipPopup,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { normalize } from "../../../../src/app/painel/workspace";
 export const links = [
   ["visao", "Visão geral", ChartSpline],
@@ -60,30 +68,142 @@ export function Portrait({ p, className = "size-7" }) {
     </Avatar>
   );
 }
-export function MobileMenu({ go }) {
+// Shared across routes so the active section changes without remounting navigation.
+// Rail adapted from Devl's revenue-overview block by Sean Brydon (MIT).
+function RailButton({ label, active, icon: Icon, onClick }) {
   return (
-    <Menu>
-      <MenuTrigger
-        aria-label="Abrir menu"
+    <Tooltip>
+      <TooltipTrigger
         render={
-          <Button
-            className="mobile-nav @3xl:hidden"
-            size="icon-sm"
-            variant="ghost"
+          <button
+            aria-current={active ? "page" : undefined}
+            aria-label={label}
+            className={cn(
+              "flex size-9 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "transition-colors active:scale-[0.97]",
+              active
+                ? "bg-accent text-foreground"
+                : "text-muted-foreground [@media(hover:hover)]:hover:bg-accent/60 [@media(hover:hover)]:hover:text-foreground",
+            )}
+            onClick={onClick}
+            type="button"
           />
         }
       >
-        <MenuIcon />
-      </MenuTrigger>
-      <MenuPopup align="start">
-        {links.map((l) => (
-          <MenuItem key={l.id} onClick={() => go(l.id)}>
-            <l.icon />
-            {l.label}
-          </MenuItem>
-        ))}
-      </MenuPopup>
-    </Menu>
+        <Icon aria-hidden className="size-4" />
+      </TooltipTrigger>
+      <TooltipPopup side="right">{label}</TooltipPopup>
+    </Tooltip>
+  );
+}
+
+const profile = { id: "perfil", label: "Meu perfil", icon: SettingsIcon };
+function availableLinks(invite) {
+  return invite
+    ? links.filter(({ id }) => id === "competencias" || id === "stack")
+    : links;
+}
+export function PanelNavigation({ p, route, go, invite }) {
+  const menu = useRef(null);
+  const current = route === "criar" ? "perfis" : route;
+  const items = availableLinks(invite);
+  const compactItems = invite ? items : [...items, profile];
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 768px) and (min-height: 560px)");
+    const close = () => menu.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+  return (
+    <TooltipProvider delay={350}>
+      <aside
+        aria-label="Navegação Pitang"
+        className="panel-rail w-14 shrink-0 flex-col items-center gap-1 border-r bg-muted/40 py-3"
+      >
+        <span
+          aria-label="Pitang"
+          className="mb-3 flex size-8 items-center justify-center rounded-lg bg-primary font-heading font-semibold text-primary-foreground text-sm"
+          role="img"
+        >
+          <img
+            src="/pitang.png"
+            className="size-6 object-cover object-left brightness-0 invert"
+            alt="Pitang"
+          />
+        </span>
+        <nav aria-label="Principal" className="flex flex-col gap-1">
+          {items.map((item) => (
+            <RailButton
+              active={item.id === current}
+              icon={item.icon}
+              key={item.label}
+              label={item.label}
+              onClick={() => go(item.id)}
+            />
+          ))}
+        </nav>
+        {!invite && (
+          <div className="mt-auto flex flex-col items-center gap-2">
+            <RailButton
+              active={current === "perfil"}
+              icon={SettingsIcon}
+              label="Meu perfil"
+              onClick={() => go("perfil")}
+            />
+            <button onClick={() => go("perfis")} aria-label="Trocar perfil">
+              <Portrait p={p} />
+            </button>
+          </div>
+        )}
+      </aside>
+      <button
+        className="panel-menu-button"
+        type="button"
+        aria-label="Abrir menu"
+        aria-haspopup="dialog"
+        onClick={() => menu.current.showModal()}
+      >
+        <MenuIcon aria-hidden size={18} />
+      </button>
+      <dialog
+        ref={menu}
+        className="panel-menu"
+        aria-label="Navegação Pitang"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) menu.current.close();
+        }}
+      >
+        <div>
+          <div className="flex items-center justify-between px-2">
+            <strong className="text-sm">Pitang</strong>
+            <Button
+              aria-label="Fechar menu"
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => menu.current.close()}
+            >
+              <XIcon />
+            </Button>
+          </div>
+          <nav aria-label="Principal">
+            {compactItems.map(({ id, label, icon: Icon }) => (
+              <button
+                type="button"
+                key={id}
+                aria-current={current === id ? "page" : undefined}
+                onClick={() => {
+                  menu.current.close();
+                  go(id);
+                }}
+              >
+                <Icon aria-hidden size={16} />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </dialog>
+    </TooltipProvider>
   );
 }
 export function Pager({ index, total, set }) {
@@ -114,14 +234,18 @@ export function Pager({ index, total, set }) {
     </div>
   );
 }
-export function Picker({ opts = [], goView, go, close, invite }) {
+export function Picker({ opts = [], view, count, goView, go, close, invite }) {
   const [q, search] = useState(""),
     [page, to] = useState(0);
   const rows = [
-    ...opts.map((label) => ({ label, icon: SearchIcon })),
-    ...links.filter((l) => !invite || ["stack", "competencias"].includes(l.id)),
+    ...opts.map((label) => ({ label, icon: SearchIcon, total: count(label) })),
+    ...availableLinks(invite),
   ].filter((l) => normalize(l.label).includes(normalize(q)));
-  const size = innerHeight < 500 ? 6 : 7;
+  const [width, height] = useSize();
+  const columns = height < 500 && width >= 520;
+  const size = columns
+    ? 6
+    : Math.max(2, Math.min(7, Math.floor((height - 204) / 36)));
   return (
     <Dialog
       open
@@ -144,10 +268,11 @@ export function Picker({ opts = [], goView, go, close, invite }) {
               to(0);
             }}
           />
-          <div className={innerHeight < 500 ? "grid grid-cols-2" : ""}>
+          <div className={columns ? "grid grid-cols-2" : ""}>
             {rows.slice(page * size, page * size + size).map((l) => (
               <Button
-                key={l.label}
+                key={l.id || l.label}
+                aria-pressed={l.id ? undefined : l.label === view}
                 className="w-full justify-start"
                 variant="ghost"
                 onClick={() => {
@@ -158,6 +283,9 @@ export function Picker({ opts = [], goView, go, close, invite }) {
               >
                 <l.icon />
                 {l.label}
+                {l.total != null && (
+                  <span className="ms-auto tabular-nums">{l.total}</span>
+                )}
               </Button>
             ))}
           </div>

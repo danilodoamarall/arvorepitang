@@ -9,12 +9,8 @@ import {
 } from "motion/react";
 import {
   ChevronDownIcon,
-  CircleDotIcon,
-  ArchiveIcon,
   CalendarIcon,
-  LayersIcon,
   ListFilterIcon,
-  MenuIcon,
   PlusIcon,
   SearchIcon,
   UserRoundIcon,
@@ -257,7 +253,6 @@ export function IssueTracker({
     pdi = route === "plano";
   const [query, change] = useState(""),
     [collapsed, setCollapsed] = useState(new Set()),
-    [drawer, setDrawer] = useState(false),
     [searchOpen, setSearchOpen] = useState(false),
     [cursor, setCursor] = useState(""),
     [page, toPage] = useState(0),
@@ -331,15 +326,7 @@ export function IssueTracker({
   const goView = (k) => {
     setFilter(k);
     setQuery("");
-    setDrawer(false);
   };
-  const navItems = opts
-    .slice(0, 4)
-    .map((id, i) => ({
-      id,
-      label: id,
-      icon: [CircleDotIcon, LayersIcon, ArchiveIcon, ListFilterIcon][i % 4],
-    }));
   const issues = byView(view).map((c) => {
     const group = stack ? c : c.group;
     const status = group
@@ -437,7 +424,6 @@ export function IssueTracker({
   });
   const onKeyDown = (e) => {
     if (e.key === "Escape") {
-      setDrawer(false);
       show(false);
     }
     if (e.target.closest("input,textarea")) return;
@@ -467,152 +453,6 @@ export function IssueTracker({
     }
   };
   const className = "tracker";
-  const sidebar = (onClose) => (
-    <div className="flex h-full flex-col overflow-y-auto px-2 pt-3 pb-3">
-      <div className="flex items-center gap-2 px-1.5 pb-3">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-sky-700 font-semibold text-[11px] text-white">
-          PT
-        </span>
-        <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate font-medium">
-            <button onClick={() => go("visao")} disabled={!!invite}>
-              Pitang
-            </button>
-          </div>
-          <div className="truncate text-muted-foreground text-xs">{p.name}</div>
-        </div>
-        {onClose && (
-          <Button
-            aria-label="Fechar menu"
-            onClick={onClose}
-            size="icon-sm"
-            variant="ghost"
-          >
-            <XIcon />
-          </Button>
-        )}
-      </div>
-      <button
-        className="mb-3 flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg border bg-background px-2.5 text-muted-foreground shadow-xs/5 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/32"
-        onClick={() => {
-          onClose?.();
-          show(true);
-        }}
-        type="button"
-      >
-        <SearchIcon className="size-4" />
-        <span className="flex-1 text-left">Navegar</span>
-        <Kbd>Ctrl K</Kbd>
-      </button>
-      <nav aria-label="Listas" className="flex flex-col gap-0.5">
-        {navItems.map((n) => {
-          const on = n.id === view;
-          const count = byView(n.id).length;
-          return (
-            <button
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "group/nav relative flex h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                on
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-              key={n.id}
-              onClick={() => goView(n.id)}
-              type="button"
-            >
-              {on ? (
-                <motion.span
-                  className="absolute inset-0 rounded-lg bg-accent"
-                  layoutId={onClose ? "issue-nav-drawer" : "issue-nav"}
-                  transition={{ type: "spring", stiffness: 520, damping: 42 }}
-                />
-              ) : (
-                <span className="absolute inset-0 rounded-lg transition-colors group-hover/nav:bg-accent/60" />
-              )}
-              <n.icon className="relative size-4" />
-              <span className="relative flex-1 font-medium">{n.label}</span>
-              <span className="relative text-muted-foreground text-xs tabular-nums">
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-      <nav className="mt-3 flex flex-col gap-0.5">
-        {links
-          .filter((l) =>
-            invite
-              ? ["competencias", "stack"].includes(l.id)
-              : [
-                  "visao",
-                  "competencias",
-                  "stack",
-                  "plano",
-                  "time",
-                  "perfis",
-                  "ajuda",
-                ].includes(l.id),
-          )
-          .map((n) => (
-            <button
-              key={n.id}
-              onClick={() => go(n.id)}
-              className="flex h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-muted-foreground hover:bg-accent"
-            >
-              <n.icon className="size-4" />
-              {n.label}
-            </button>
-          ))}
-      </nav>
-      <div className="mt-6 px-2.5 font-medium text-muted-foreground text-xs">
-        {view}
-      </div>
-      <div className="mx-2.5 mt-2">
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full bg-blue-500"
-            style={{
-              width: `${(issues.filter((i) => i.status === "done").length / Math.max(1, issues.length)) * 100}%`,
-            }}
-          />
-          <div
-            className="h-full bg-emerald-500"
-            style={{
-              width: `${(issues.filter((i) => i.status === "in_review").length / Math.max(1, issues.length)) * 100}%`,
-            }}
-          />
-          <div
-            className="h-full bg-amber-500"
-            style={{
-              width: `${(issues.filter((i) => i.status === "in_progress").length / Math.max(1, issues.length)) * 100}%`,
-            }}
-          />
-        </div>
-        <div className="mt-2 flex justify-between text-muted-foreground text-xs tabular-nums">
-          <span>
-            {issues.filter((i) => i.status !== "todo").length} de{" "}
-            {issues.length} avaliadas
-          </span>
-          <span>{levels[p.nivel]}</span>
-        </div>
-      </div>
-      <div className="mt-auto flex flex-col gap-1.5 px-2.5 text-muted-foreground text-xs">
-        {[
-          ["J K", "navegar"],
-          ["/", "filtrar"],
-          ["Ctrl K", "comandos"],
-        ].map(([k, v]) => (
-          <div className="flex items-center gap-1.5" key={k}>
-            {k.split(" ").map((x) => (
-              <Kbd key={x}>{x}</Kbd>
-            ))}
-            <span className="truncate">{v}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -624,59 +464,22 @@ export function IssueTracker({
         ref={rootRef}
         tabIndex={-1}
       >
-        <aside
-          aria-label="Navegação"
-          className="hidden w-56 shrink-0 @5xl:block"
-        >
-          {sidebar()}
-        </aside>
-
-        <AnimatePresence>
-          {drawer && (
-            <>
-              <motion.div
-                animate={{ opacity: 1 }}
-                aria-hidden
-                className="absolute inset-0 z-40 bg-black/32 @5xl:hidden"
-                exit={{ opacity: 0 }}
-                initial={{ opacity: 0 }}
-                onClick={() => setDrawer(false)}
-              />
-              <motion.div
-                animate={{ x: 0 }}
-                aria-label="Navegação"
-                aria-modal="true"
-                className="absolute inset-y-2 left-2 z-50 w-[248px] max-w-[calc(100%-3rem)] overflow-hidden rounded-2xl border bg-sidebar shadow-lg/10 @5xl:hidden"
-                exit={{ x: "-110%" }}
-                initial={{ x: "-110%" }}
-                role="dialog"
-                transition={{ type: "spring", stiffness: 420, damping: 40 }}
-              >
-                {sidebar(() => setDrawer(false))}
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-
         <main className="relative flex min-w-0 flex-1 overflow-hidden bg-background @5xl:my-2 @5xl:me-2 @5xl:rounded-2xl @5xl:border @5xl:shadow-xs/5">
           <section aria-label="Issues" className="flex min-w-0 flex-1 flex-col">
             <header className="flex h-13 shrink-0 items-center gap-2 border-b px-3 @lg:px-4">
-              <Button
-                aria-label="Abrir menu"
-                className="@5xl:hidden"
-                onClick={() =>
-                  innerHeight < 600 ? show(true) : setDrawer(true)
-                }
-                size="icon-sm"
-                variant="ghost"
-              >
-                <MenuIcon />
-              </Button>
               <h1 className="font-semibold">{title}</h1>
               <span className="text-muted-foreground text-xs tabular-nums">
                 {filtered.length}
               </span>
-              <div className="ms-auto flex items-center gap-1.5">
+              <div className="ms-auto hidden items-center gap-3 text-xs text-muted-foreground @4xl:flex">
+                <span>{view}</span>
+                <span>
+                  {issues.filter((i) => i.status !== "todo").length} de{" "}
+                  {issues.length} avaliadas
+                </span>
+                <span>{levels[p.nivel]}</span>
+              </div>
+              <div className="ms-auto flex items-center gap-1.5 @4xl:ms-0">
                 <Button
                   aria-label="Buscar"
                   aria-pressed={searchOpen}
@@ -691,7 +494,7 @@ export function IssueTracker({
                 >
                   <SearchIcon />
                 </Button>
-                <label className="hidden h-8 w-52 items-center gap-2 rounded-lg border bg-background px-2.5 text-muted-foreground shadow-xs/5 transition-shadow focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/16 @2xl:flex dark:bg-input/32">
+                <label className="hidden h-8 w-36 @6xl:w-52 items-center gap-2 rounded-lg border bg-background px-2.5 text-muted-foreground shadow-xs/5 transition-shadow focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/16 @2xl:flex dark:bg-input/32">
                   <SearchIcon className="size-3.5 shrink-0" />
                   <input
                     aria-label="Filter issues"
@@ -724,6 +527,16 @@ export function IssueTracker({
                     <Kbd>/</Kbd>
                   )}
                 </label>
+                {(stack || invite) && (
+                  <Button
+                    aria-label="Filtros"
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={() => show(true)}
+                  >
+                    <ListFilterIcon />
+                  </Button>
+                )}
                 <ThemeSlot />
                 <Button
                   size="sm"
@@ -743,7 +556,7 @@ export function IssueTracker({
                   }
                 >
                   <PlusIcon />
-                  <span className="hidden @md:inline">
+                  <span className="hidden @lg:inline">
                     {invite
                       ? "Enviar avaliação"
                       : stack
@@ -1013,6 +826,8 @@ export function IssueTracker({
         {palette && (
           <Picker
             opts={opts}
+            view={view}
+            count={(key) => byView(key).length}
             goView={goView}
             go={go}
             close={() => show(false)}

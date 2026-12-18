@@ -961,17 +961,13 @@ export function HelpCentre({ go: navigate }) {
             </Button>
           )}
           <Button
-            className={press}
-            aria-label={width < 900 ? "Abrir menu" : "Voltar ao painel"}
-            onClick={() => navigate(width < 900 ? "buscar" : "visao")}
+            className={cn(press, "panel-return")}
+            aria-label="Voltar ao painel"
+            onClick={() => navigate("visao")}
             size="sm"
             variant="outline"
           >
-            <ArrowLeftIcon />{" "}
-            <span className="hidden @md:inline">
-              {width < 900 ? "Menu" : "Voltar ao painel"}
-            </span>
-            <span className="@md:hidden">Menu</span>
+            <ArrowLeftIcon /> Voltar ao painel
           </Button>
         </div>
       </header>

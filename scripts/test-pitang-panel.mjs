@@ -77,7 +77,10 @@ test("Pitang · the panel announces loading while its script is in flight", asyn
   });
   try {
     await page.goto(base + "/painel#stack", { waitUntil: "domcontentloaded" });
-    await page.getByRole("status").filter({ hasText: "Abrindo painel…" }).waitFor();
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Abrindo painel…" })
+      .waitFor();
   } finally {
     resolve();
   }
@@ -136,7 +139,7 @@ test("Pitang · dashboard, paginated lists, mobile menu and technical answers fi
   assert.equal(await page.locator("textarea").inputValue(), "Teste local");
 });
 
-test("Pitang · desktop navigation, headings and header geometry match the original Devl blocks", async (t) => {
+test("Pitang · every section shares the overview rail and preserves the Devl content geometry", async (t) => {
   const { page, base } = await fixture(t);
   await page.setViewportSize({ width: 1366, height: 768 });
   const pairs = [
@@ -177,15 +180,28 @@ test("Pitang · desktop navigation, headings and header geometry match the origi
         const { x, y, width, height } = element.getBoundingClientRect();
         const { fontSize, fontWeight, lineHeight } = getComputedStyle(element);
         // Translated titles can occupy a different amount of horizontal space.
-        const position = selector === "h1" ? [y, height] : [x, y, width, height];
+        const position =
+          selector === "h1" ? [y, height] : [x, y, width, height];
         return [selector, ...position, fontSize, fontWeight, lineHeight];
       });
     }, selectors);
   }
+  const [rail] = await measure("/devl/revenue-overview.html", ["aside"]);
   for (const [route, slug, selectors] of pairs) {
     const original = await measure("/devl/" + slug + ".html", selectors);
-    const actual = await measure("/painel#" + route, selectors);
-    assert.deepEqual(actual, original, route + " · " + slug);
+    const body = original.filter(([tag]) => tag !== "aside");
+    const oldWidth = original.find(([tag]) => tag === "aside")?.[3] ?? 0;
+    // Keep the content's margins and typography, accounting for the common rail.
+    for (const row of body) {
+      if (row[0] !== "header") continue;
+      row[1] += rail[3] - oldWidth;
+      row[3] -= rail[3] - oldWidth;
+    }
+    const actual = await measure("/painel#" + route, [
+      "aside",
+      ...selectors.filter((s) => s !== "aside"),
+    ]);
+    assert.deepEqual(actual, [rail, ...body], route + " · " + slug);
   }
 });
 
@@ -233,5 +249,84 @@ test("Pitang · results use the active participant, and switching profiles keeps
   assert.equal(
     await page.locator(".choices button").first().getAttribute("aria-pressed"),
     "true",
+  );
+});
+
+test("Pitang · navigation stays mounted and keeps its position across sections", async (t) => {
+  const { page, base, button } = await fixture(t);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(base + "/painel");
+  const rail = page.locator(".panel-rail");
+  await rail.waitFor();
+  const node = await rail.elementHandle();
+  const positions = () =>
+    rail.locator("button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return [button.getAttribute("aria-label"), x, y, width, height];
+      }),
+    );
+  const expected = await positions();
+  const sections = [
+    "Minha jornada",
+    "Competências",
+    "Stack técnica",
+    "Plano de evolução",
+    "Meu time",
+    "Perfis",
+    "Meu perfil",
+    "Como funciona",
+    "Visão geral",
+  ];
+  for (const name of sections) {
+    await rail.getByRole("button", { name, exact: true }).click();
+    await page.locator(".panel-body h1").first().waitFor();
+    assert.ok(await node.evaluate((el) => el.isConnected), name);
+    assert.deepEqual(await positions(), expected, name);
+    assert.equal(
+      await rail.locator('[aria-current="page"]').getAttribute("aria-label"),
+      name,
+    );
+  }
+  const trigger = button("Abrir menu");
+  const dialog = page.getByRole("dialog", { name: "Navegação Pitang" });
+  for (const [width, height] of [
+    [320, 480],
+    [568, 320],
+    [767, 768],
+    [1024, 559],
+  ]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await rail.isHidden());
+    await trigger.click();
+    await dialog.waitFor();
+    const overflow = await dialog.evaluate((el) => [
+      el.scrollWidth - el.clientWidth,
+      el.scrollHeight - el.clientHeight,
+    ]);
+    assert.deepEqual(overflow, [0, 0], "Menu " + width + "×" + height);
+    assert.deepEqual(
+      await dialog.locator("nav button").allTextContents(),
+      expected.slice(0, -1).map((row) => row[0]),
+    );
+    await page.keyboard.press("Escape");
+    assert.ok(await trigger.evaluate((el) => document.activeElement === el));
+  }
+  await trigger.click();
+  await page.setViewportSize({ width: 768, height: 560 });
+  await dialog.waitFor({ state: "hidden" });
+  await rail.waitFor();
+  await fits(page, "Barra lateral compacta");
+  await button("Stack técnica").click();
+  await button("Filtros").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Pendentes/ })
+    .first()
+    .click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  assert.equal(
+    await rail.locator('[aria-current="page"]').getAttribute("aria-label"),
+    "Stack técnica",
   );
 });

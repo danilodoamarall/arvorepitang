@@ -1,14 +1,14 @@
 // Adapted from devl.dev/blocks/profile-settings by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
 import { ThemeSlot } from "./navigation";
-import { ArrowLeftIcon, CheckIcon, UploadIcon } from "lucide-react";
+import { CheckIcon, UploadIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fresh, data, levels } from "../../../../src/app/painel/workspace";
-import { navGroups, RoleSelect } from "./team-roles";
+import { RoleSelect } from "./team-roles";
 import { Portrait, useSize, Pager } from "./navigation";
 const easeOut = [0.23, 1, 0.32, 1],
   press =
@@ -53,101 +53,16 @@ function Field({ label, help, htmlFor, dirty, aside, children }) {
     </div>
   );
 }
-function SettingsShell({ active, account, onNavigate, overlay, children }) {
-  const items = navGroups.flatMap((g) => g.items);
+function SettingsShell({ overlay, children }) {
   return (
-    <>
-      <aside className="hidden w-60 shrink-0 flex-col border-r bg-muted/30 px-3 py-4 md:flex">
-        <button
-          onClick={() => onNavigate("visao")}
-          className="flex h-8 items-center gap-2 rounded-md px-2 text-muted-foreground text-sm outline-none ring-ring/24 transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-[3px]"
-          type="button"
-        >
-          <ArrowLeftIcon className="size-4" />
-          Voltar à Pitang
-        </button>
-        <nav aria-label="Configurações">
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div className="px-2 pt-5 pb-1.5 font-medium text-muted-foreground text-xs">
-                {group.label}
-              </div>
-              <div className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
-                  const current = item.id === active;
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm outline-none ring-ring/24 transition-colors focus-visible:ring-[3px]",
-                        current
-                          ? "bg-accent font-medium text-foreground"
-                          : "text-foreground/80 hover:bg-accent/60",
-                      )}
-                      key={item.id}
-                      onClick={() => onNavigate?.(item.id)}
-                      type="button"
-                    >
-                      {Icon}
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto flex items-center gap-2.5 px-2 pt-4">
-          {account}
+    <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full settings-page max-w-2xl px-6 py-10 md:px-10">
+          {children}
         </div>
-      </aside>
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="md:hidden">
-          <div className="flex h-12 items-center gap-2 border-b px-4">
-            <button
-              aria-label="Voltar à Pitang"
-              onClick={() => onNavigate("visao")}
-              className="-ms-1.5 flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none ring-ring/24 hover:bg-accent/60 hover:text-foreground focus-visible:ring-[3px]"
-              type="button"
-            >
-              <ArrowLeftIcon className="size-4" />
-            </button>
-            <span className="font-medium text-sm">Configurações</span>
-          </div>
-          <nav
-            aria-label="Configurações"
-            className="flex gap-1.5 overflow-x-auto border-b px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {items.map((item) => {
-              const current = item.id === active;
-              return (
-                <button
-                  aria-current={current ? "page" : undefined}
-                  className={cn(
-                    "h-7 shrink-0 rounded-full px-3 text-xs outline-none ring-ring/24 transition-colors focus-visible:ring-[3px]",
-                    current
-                      ? "bg-foreground font-medium text-background"
-                      : "bg-muted text-muted-foreground hover:text-foreground",
-                  )}
-                  key={item.id}
-                  onClick={() => onNavigate?.(item.id)}
-                  type="button"
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full settings-page max-w-2xl px-6 py-10 md:px-10">
-            {children}
-          </div>
-        </div>
-        {overlay}
       </div>
-    </>
+      {overlay}
+    </div>
   );
 }
 export function ProfileSettings({ p, route, go, save: commit, notify }) {
@@ -175,8 +90,7 @@ export function ProfileSettings({ p, route, go, save: commit, notify }) {
     barVisible = !!dirtyCount || create,
     reduce = useReducedMotion(),
     className = "profile-block";
-  const onNavigate = go,
-    discard = () => (create ? go("perfis") : edit(baseline));
+  const discard = () => (create ? go("perfis") : edit(baseline));
   function save() {
     if (blocker) return;
     const changed =
@@ -200,19 +114,6 @@ export function ProfileSettings({ p, route, go, save: commit, notify }) {
       )}
     >
       <SettingsShell
-        account={
-          <>
-            <Portrait p={p} />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate font-medium text-sm">{p.name}</span>
-              <span className="truncate text-muted-foreground text-xs">
-                {p.project || "Pitang"}
-              </span>
-            </div>
-          </>
-        }
-        active="perfil"
-        onNavigate={onNavigate}
         overlay={
           <AnimatePresence>
             {barVisible && page === pages - 1 && (

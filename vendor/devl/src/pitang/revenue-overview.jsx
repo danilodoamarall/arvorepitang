@@ -1,19 +1,7 @@
 // Adapted from devl.dev/blocks/revenue-overview by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
 import { ThemeSlot } from "./navigation";
-import {
-  ArrowDownRightIcon,
-  ArrowUpRightIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  ClipboardIcon,
-  DownloadIcon,
-  HandshakeIcon,
-  MegaphoneIcon,
-  SettingsIcon,
-  TagIcon,
-  TruckIcon,
-} from "lucide-react";
+import { ArrowDownRightIcon, ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon, ClipboardIcon, DownloadIcon, HandshakeIcon, MegaphoneIcon, TagIcon, TruckIcon } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -35,12 +23,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
-import {
-  Tooltip,
-  TooltipPopup,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+
 import { cn } from "@/lib/utils";
 import {
   data,
@@ -49,7 +32,7 @@ import {
   status as labels,
   numeric,
 } from "../../../../src/app/painel/workspace";
-import { links, Portrait, MobileMenu, Pager, useSize } from "./navigation";
+import { Pager, useSize } from "./navigation";
 const RANGES = stages.map((value) => ({ value, label: value, long: value }));
 const compact = (n) => String(Math.round(n));
 const money = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }),
@@ -1097,36 +1080,8 @@ function MomentList({ model, handlers, cardId }) {
     </section>
   );
 }
-function RailButton({ label, active, icon: Icon, onClick }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            aria-current={active ? "page" : undefined}
-            aria-label={label}
-            className={cn(
-              "flex size-9 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              pressable,
-              active
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground [@media(hover:hover)]:hover:bg-accent/60 [@media(hover:hover)]:hover:text-foreground",
-            )}
-            onClick={onClick}
-            type="button"
-          />
-        }
-      >
-        <Icon aria-hidden className="size-4" />
-      </TooltipTrigger>
-      <TooltipPopup side="right">{label}</TooltipPopup>
-    </Tooltip>
-  );
-}
 export function RevenueStory({ s, p, go, open, copy }) {
-  const NAV = links,
-    nav = "Visão geral",
-    section = { label: nav },
+  const section = { label: "Visão geral" },
     store = { name: "Pitang" },
     className = "story";
   const [width, height] = useSize();
@@ -1225,54 +1180,17 @@ export function RevenueStory({ s, p, go, open, copy }) {
   const copySummary = () => copy();
   const downloadCsv = () => open({ kind: "export" });
   return (
-    <TooltipProvider>
+
       <div
         className={cn(
           "@container relative isolate flex h-[760px] w-full overflow-hidden bg-background text-foreground text-sm",
           className,
         )}
       >
-        <aside
-          aria-label="App"
-          className="hidden w-14 shrink-0 flex-col items-center gap-1 border-r bg-muted/40 py-3 @3xl:flex"
-        >
-          <span
-            aria-label={store.name}
-            className="mb-3 flex size-8 items-center justify-center rounded-lg bg-primary font-heading font-semibold text-primary-foreground text-sm"
-            role="img"
-          >
-            <img
-              src="/pitang.png"
-              className="size-6 object-cover object-left brightness-0 invert"
-              alt="Pitang"
-            />
-          </span>
-          <nav aria-label="Principal" className="flex flex-col gap-1">
-            {NAV.map((item) => (
-              <RailButton
-                active={item.label === nav}
-                icon={item.icon}
-                key={item.label}
-                label={item.label}
-                onClick={() => go(item.id)}
-              />
-            ))}
-          </nav>
-          <div className="mt-auto flex flex-col items-center gap-2">
-            <RailButton
-              icon={SettingsIcon}
-              label="Meu perfil"
-              onClick={() => go("perfil")}
-            />
-            <button onClick={() => go("perfis")} aria-label="Trocar perfil">
-              <Portrait p={p} />
-            </button>
-          </div>
-        </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4 @3xl:px-7">
-            <MobileMenu go={go} />
+
             <nav
               aria-label="Caminho"
               className="flex min-w-0 flex-1 items-center gap-1.5 text-sm"
@@ -1380,6 +1298,6 @@ export function RevenueStory({ s, p, go, open, copy }) {
           <Pager index={activePanel} total={pages} set={changePanel} />
         </div>
       </div>
-    </TooltipProvider>
+
   );
 }

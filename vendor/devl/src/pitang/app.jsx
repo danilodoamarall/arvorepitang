@@ -13,7 +13,14 @@ import {
   importV3,
   report,
 } from "../../../../src/app/painel/workspace";
-import { Picker, links, Portrait, ThemeTarget, ThemeSlot } from "./navigation";
+import {
+  PanelNavigation,
+  Picker,
+  links,
+  Portrait,
+  ThemeTarget,
+  ThemeSlot,
+} from "./navigation";
 import { Rating, Actions } from "./editors";
 import { IssueTracker } from "./issue-tracker";
 import { RevenueStory } from "./revenue-overview";
@@ -234,24 +241,27 @@ function Workspace({ db: initial, invite }) {
       data-screen={route}
       className="workspace h-dvh bg-background text-foreground"
     >
-      {Block ? (
-        <Block key={route + p.id} {...common} />
-      ) : (
-        <div className="flex h-full items-center justify-center">
-          <div className="flex w-72 flex-col items-center gap-5 text-center">
-            <ThemeSlot />
-            <Portrait p={p} className="size-16" />
-            <h1 className="text-xl font-semibold">{p.name}</h1>
-            <p className="text-sm text-muted-foreground">
-              Escolha seu papel, nível e ponte para começar.
-            </p>
-            <Button onClick={() => go("perfil")}>Configurar perfil</Button>
-            <Button variant="ghost" onClick={() => go("perfis")}>
-              Perfis
-            </Button>
+      <PanelNavigation p={p} go={go} route={route} invite={invite} />
+      <div className="panel-body">
+        {Block ? (
+          <Block key={route + p.id} {...common} />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <div className="flex w-72 flex-col items-center gap-5 text-center">
+              <ThemeSlot />
+              <Portrait p={p} className="size-16" />
+              <h1 className="text-xl font-semibold">{p.name}</h1>
+              <p className="text-sm text-muted-foreground">
+                Escolha seu papel, nível e ponte para começar.
+              </p>
+              <Button onClick={() => go("perfil")}>Configurar perfil</Button>
+              <Button variant="ghost" onClick={() => go("perfis")}>
+                Perfis
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <input
         hidden
         ref={file}
@@ -306,6 +316,10 @@ function Workspace({ db: initial, invite }) {
 }
 window.mountPitang = (host, setThemeSlot) => {
   const root = createRoot(host);
-  root.render(<ThemeTarget.Provider value={setThemeSlot}><Panel /></ThemeTarget.Provider>);
+  root.render(
+    <ThemeTarget.Provider value={setThemeSlot}>
+      <Panel />
+    </ThemeTarget.Provider>,
+  );
   return () => root.unmount();
 };
