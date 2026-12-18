@@ -2,38 +2,63 @@
   "name": "canvasui",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://canvasui.dev",
+  "bugs": {
+    "url": "https://github.com/DavidHDev/canvas-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DavidHDev/canvas-ui.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
-    "dev": "npm run check:screens && npm run registry && next dev",
-    "live": "node --experimental-strip-types scripts/build-live-wrappers.mts",
-    "registry": "npm run live && node --experimental-strip-types scripts/build-registry.mts",
     "prebuild": "npm run build:devl && npm run check:screens && npm run registry",
     "build": "next build",
-    "start": "node scripts/serve-canvas.mjs",
-    "test:local": "node --test scripts/test-local-canvas.mjs",
-    "lint": "eslint --max-warnings=0",
-    "mcp:canvas": "node --experimental-strip-types scripts/canvas-mcp.mts",
-    "test:studio": "node --test --experimental-strip-types scripts/test-studio-document.mts scripts/test-canvas-mcp.mts",
-    "test:worker": "node scripts/test-subscribe-rate-limits.mjs",
-    "preview": "npm run build && wrangler dev",
-    "preflight": "node --experimental-strip-types scripts/preflight-deploy.mts",
-    "deploy": "npm run preflight && npm run verify:release && wrangler deploy",
-    "upload": "npm run preflight && npm run verify:release && wrangler versions upload",
+    "build:devl": "node scripts/build-devl.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
+    "check": "ultracite check",
     "check:screens": "node --experimental-strip-types scripts/canvas-portal-policy.mts",
-    "typecheck": "tsc --noEmit --incremental false && tsc -p tsconfig.scripts.json && tsc -p vendor/devl/tsconfig.json",
+    "check:stable": "node scripts/check-stable.mjs",
+    "deploy": "npm run preflight && npm run verify:release && wrangler deploy",
+    "predev": "npm run build:devl",
+    "dev": "npm run check:screens && npm run registry && next dev",
+    "fix": "ultracite fix",
+    "lint": "eslint --max-warnings=0",
+    "live": "node --experimental-strip-types scripts/build-live-wrappers.mts",
+    "mcp:canvas": "node --experimental-strip-types scripts/canvas-mcp.mts",
+    "preflight": "node --experimental-strip-types scripts/preflight-deploy.mts",
+    "preview": "npm run build && wrangler dev",
+    "registry": "npm run live && node --experimental-strip-types scripts/build-registry.mts",
+    "stage:pitang": "node --test scripts/test-pour-hero.mjs scripts/test-pitang-panel.mjs && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && node scripts/stage-pitang.mjs",
+    "start": "node scripts/serve-canvas.mjs",
+    "test:browser": "node --test scripts/test-studio-browser.mjs",
+    "test:devl": "node scripts/test-devl.mjs",
     "test:effects": "node --test --experimental-strip-types scripts/test-effects.mjs",
-    "test:portals": "node --test --experimental-strip-types scripts/test-portals.mjs",
     "test:export": "node scripts/test-export.mjs",
     "test:hmr": "node scripts/test-studio-hmr.mjs",
-    "stage:pitang": "node --test scripts/test-pour-hero.mjs scripts/test-pitang-panel.mjs && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && node scripts/stage-pitang.mjs",
-    "test:browser": "node --test scripts/test-studio-browser.mjs",
-    "verify:release": "npm run verify && npm run test:hmr && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && npm run check:stable",
-    "check:stable": "node scripts/check-stable.mjs",
+    "test:local": "node --test scripts/test-local-canvas.mjs",
+    "test:portals": "node --test --experimental-strip-types scripts/test-portals.mjs",
     "test:release": "node --test scripts/test-stable.mjs",
+    "test:studio": "node --test --experimental-strip-types scripts/test-studio-document.mts scripts/test-canvas-mcp.mts",
+    "test:worker": "node scripts/test-subscribe-rate-limits.mjs",
+    "typecheck": "tsc --noEmit --incremental false && tsc -p tsconfig.scripts.json && tsc -p vendor/devl/tsconfig.json",
+    "upload": "npm run preflight && npm run verify:release && wrangler versions upload",
     "verify": "npm run build && npm run typecheck && npm run lint && npm run test:release && npm run test:local && npm run test:studio && npm run test:worker && npm run test:effects && npm run test:portals && npm run test:export && npm run test:browser && npm run test:devl",
-    "build:devl": "node scripts/build-devl.mjs",
-    "predev": "npm run build:devl",
-    "test:devl": "node scripts/test-devl.mjs"
+    "verify:release": "npm run verify && npm run test:hmr && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && npm run check:stable"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
+  "overrides": {
+    "ultracite": {
+      "eslint": "$eslint"
+    },
+    "vgpu": {
+      "@modelcontextprotocol/server": "2.5.0"
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -59,6 +84,7 @@
     "vgpu": "^0.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -75,26 +101,7 @@
     "svelte": "^5.61.1",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "ultracite": "8.3.2",
     "wrangler": "^4.173.1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/DavidHDev/canvas-ui.git"
-  },
-  "homepage": "https://canvasui.dev",
-  "bugs": {
-    "url": "https://github.com/DavidHDev/canvas-ui/issues"
-  },
-  "license": "SEE LICENSE IN LICENSE.md",
-  "browserslist": [
-    "chrome >= 111",
-    "edge >= 111",
-    "firefox >= 111",
-    "safari >= 16.4"
-  ],
-  "overrides": {
-    "vgpu": {
-      "@modelcontextprotocol/server": "2.5.0"
-    }
   }
 }
