@@ -1,0 +1,17 @@
+{
+  "name": "Docs Site",
+  "description": "A documentation site with a top nav, collapsible sidebar, code samples whose language choice follows you across the page, a table of contents that tracks your scroll, ⌘K search over pages and headings, and prev and next cards.",
+  "kind": "screen",
+  "category": "Dev",
+  "keywords": [
+    "documentation",
+    "docs",
+    "developer portal",
+    "code tabs",
+    "table of contents",
+    "search",
+    "api reference",
+    "guides"
+  ],
+  "no": 200
+}

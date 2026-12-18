@@ -1,0 +1,359 @@
+.pitang {
+  font-family: inter, Arial, sans-serif;
+  height: 100dvh;
+  overflow: hidden;
+}
+.pitang .workspace > div:first-child {
+  height: 100dvh;
+}
+/* Preserve the catalog composition at its native size. On short viewports,
+   use the block's own mobile navigation and page the same content. */
+.pitang .story-content:not([data-count="1"]) {
+  min-height: 0;
+  height: 100%;
+}
+.pitang .story-content:not([data-count="1"]) > .grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.pitang .story-content:not([data-count="1"]) .story-detail {
+  border: 0;
+  padding: 0;
+}
+.pitang .story-content:not([data-count="1"]) .relative.mt-3 {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+@media (max-height: 560px) {
+  .pitang .story aside,
+  .pitang
+    :is(
+      [data-screen="time"],
+      [data-screen="perfis"],
+      [data-screen="perfil"],
+      [data-screen="criar"]
+    )
+    aside {
+    display: none;
+  }
+  .pitang .story .mobile-nav,
+  .pitang .workspace :is(.profile-block, .members) .md\:hidden {
+    display: flex;
+  }
+  .pitang .story-content {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  .pitang .story-content:not([data-page="0"]) > div:first-child {
+    display: none;
+  }
+  .pitang .story-content .story-detail {
+    gap: 8px;
+  }
+  .pitang .story-content[data-page="2"] .story-detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    column-gap: 16px;
+  }
+}
+@media (max-height: 760px), (max-width: 767px) {
+  .pitang .members-page,
+  .pitang .settings-page {
+    padding-block: 16px;
+  }
+  .pitang :is(.members-page, .settings-page) .mt-10 {
+    margin-top: 16px;
+  }
+  .pitang .settings-page .gap-6 {
+    gap: 12px;
+  }
+}
+@media (max-height: 590px) {
+  .pitang .members-page {
+    padding: 8px 16px;
+  }
+  .pitang .members-page :is(p, h2),
+  .pitang .members-page section + section > .mt-3 > .hidden {
+    display: none;
+  }
+  .pitang .members-page :is(.mt-10, .mt-3) {
+    margin-top: 4px;
+  }
+  .pitang .members-page form {
+    padding: 6px;
+  }
+  .pitang .members-page h1 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .pitang .members-page .entry {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 730px) {
+  .pitang .help-hero {
+    padding-block: 16px;
+  }
+  .pitang .help-hero + div {
+    padding-block: 16px;
+  }
+  .pitang .help-hero > div {
+    gap: 12px;
+  }
+}
+@media (max-height: 570px) {
+  .pitang .help-hero {
+    padding-block: 8px;
+  }
+  .pitang .help-hero + div {
+    padding-block: 8px;
+  }
+  .pitang .help-hero > div {
+    gap: 6px;
+  }
+  .pitang .help-hero :is(p, .flex-wrap),
+  .pitang #hc-cats {
+    display: none;
+  }
+  .pitang .help-hero h1 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .pitang .help-hero + div section {
+    gap: 4px;
+  }
+  .pitang .help-hero + div li button {
+    padding: 8px;
+  }
+}
+@media (max-height: 390px) {
+  .pitang .help-hero + div li button .mt-1 {
+    display: none;
+  }
+  .pitang .help-hero > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.pitang .journey-page:not([data-parts="1"]) {
+  padding-block: 16px;
+}
+.pitang .journey-page:not([data-parts="1"]) > div:first-child {
+  gap: 12px;
+}
+.pitang .journey-page[data-parts="2"][data-part="0"] section:nth-of-type(n + 2),
+.pitang
+  .journey-page[data-parts="2"][data-part="1"]
+  > div:first-child
+  > :is(div:first-child, dl, section:first-of-type),
+.pitang
+  .journey-page[data-parts="4"]:not([data-part="0"])
+  > div:first-child
+  > :is(div:first-child, dl),
+.pitang .journey-page[data-parts="4"] [role="tablist"],
+.pitang
+  .journey-page[data-parts="4"]:not([data-part="1"])
+  section:first-of-type,
+.pitang
+  .journey-page[data-parts="4"]:not([data-part="2"])
+  section:nth-of-type(2),
+.pitang
+  .journey-page[data-parts="4"]:not([data-part="3"])
+  section:nth-of-type(3) {
+  display: none;
+}
+.pitang .journey-page[data-parts="4"] li.h-11 {
+  height: 32px;
+}
+.pitang
+  .journey-page[data-parts="4"]
+  > div:first-child
+  > div:first-child
+  > span:first-child {
+  display: none;
+}
+.pitang .journey-page[data-parts="4"] dl {
+  gap: 4px;
+  padding-block: 4px;
+}
+.pitang .settings-page > .border-t {
+  margin-top: 12px;
+}
+@media (max-height: 580px) {
+  .pitang :is(.members, .profile-block) .md\:hidden {
+    display: block;
+  }
+  .pitang :is(.members, .profile-block) .md\:hidden > div:first-child {
+    display: none;
+  }
+  .pitang .settings-page {
+    padding: 8px 16px;
+  }
+  .pitang .settings-page .mt-10 {
+    margin-top: 6px;
+  }
+  .pitang .settings-page :is(h1 + p, .gap-6 p) {
+    display: none;
+  }
+  .pitang .settings-page .gap-6 {
+    gap: 6px;
+  }
+  .pitang .settings-page h1 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .pitang .settings-page > .border-t {
+    margin-top: 4px;
+  }
+  .pitang .settings-page > div.flex:empty {
+    display: none;
+  }
+  .pitang .workspace .settings-page .mt-10.flex.flex-col:has(> :only-child) {
+    gap: 4px;
+  }
+}
+
+.dialog-body,
+.dialog-body .choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.dialog-body {
+  font-size: 0.875rem;
+}
+.dialog-body .line,
+.dialog-body .choices button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dialog-body .choices button {
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  padding: 0.5rem 0.75rem;
+}
+.dialog-body .tabs {
+  width: 100%;
+}
+.dialog-body .tabs button {
+  flex: 1;
+}
+.review-dialog .radar {
+  width: 100%;
+  height: clamp(96px, 38dvh, 270px);
+  --grid: var(--border);
+  --wash: var(--muted);
+  --paper: var(--background);
+  --ink: var(--foreground);
+  --accent: var(--primary);
+}
+@media (max-height: 540px) {
+  .dialog-body,
+  .dialog-body .choices {
+    gap: 0.375rem;
+  }
+  .dialog-body .choices button {
+    padding-block: 0.25rem;
+  }
+}
+/* Let the rating sheet use the space above it before shrinking the answers. */
+@media (max-height: 640px) {
+  [data-slot="dialog-viewport"]:has(.review-dialog .meta) {
+    padding-block: 0;
+  }
+  .review-dialog:has(.meta) [data-slot="dialog-header"] {
+    padding: 12px 16px 8px;
+  }
+  .review-dialog:has(.meta) [data-slot="dialog-title"] {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .review-dialog:has(.meta) [data-slot="dialog-panel"] {
+    padding: 4px 16px 8px;
+  }
+  .review-dialog:has(.meta) .choices button {
+    font-size: 14px;
+    line-height: 18px;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .review-dialog:has(.meta) .question {
+    line-height: 18px;
+  }
+  .review-dialog:has(.meta) .line button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 680px) {
+  .pitang .journey-nav-item {
+    height: 28px;
+  }
+}
+@media (max-height: 599px) {
+  .pitang .journey-block aside[aria-label="Barra lateral"],
+  .pitang .journey-block button[aria-label$="barra lateral"],
+  .pitang .tracker > aside {
+    display: none;
+  }
+  .pitang :is(.journey-block, .tracker) button[aria-label="Abrir menu"] {
+    display: inline-flex;
+  }
+  .pitang .journey-page[data-parts="4"] :is(dt, dd) {
+    min-height: 24px;
+  }
+  .pitang .journey-page[data-parts="4"] {
+    padding-block: 4px;
+  }
+  .pitang .journey-page[data-parts="4"] > div:first-child {
+    gap: 4px;
+  }
+  .pitang .journey-page[data-parts="4"] h1 {
+    font-size: 18px;
+    line-height: 24px;
+    margin: 0;
+  }
+  .pitang .members-page section + section .grid.items-center {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 420px) {
+  .review-dialog:has(.meta) .choices button {
+    min-height: 0;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .review-dialog .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-dialog .dialog-body {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .review-dialog .choices button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}
+@media print {
+  .pitang,
+  .pitang .workspace {
+    height: auto;
+    overflow: visible;
+  }
+  .pitang .workspace > :not(.print-report),
+  [data-base-ui-portal] {
+    display: none;
+  }
+  .pitang .print-report {
+    display: block;
+    white-space: pre-wrap;
+  }
+}

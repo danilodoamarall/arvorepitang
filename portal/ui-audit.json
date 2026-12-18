@@ -1,0 +1,307 @@
+{
+  "title": "Pitang Skills — Perfis, avaliação e cobertura do time",
+  "project": "Pitang Skills",
+  "date": "2026-12-17",
+  "macro_bets": [
+    {
+      "category": "efficiency",
+      "description": "Retomar a próxima resposta pendente diretamente da ficha e concluir a avaliação sem rolagem de página.",
+      "alignment": "strong"
+    },
+    {
+      "category": "accuracy",
+      "description": "Confrontar a autoavaliação com os alvos e a visão do líder. Reproduzir os cálculos da matriz V3.",
+      "alignment": "strong"
+    }
+  ],
+  "jtbd": [
+    {
+      "user": "Profissional da Pitang",
+      "situation": "Ao revisar uma competência",
+      "motivation": "Entender a escala, registrar evidências e enxergar o próprio resultado",
+      "outcome": "Identificar os próximos passos para o PDI"
+    },
+    {
+      "user": "Liderança",
+      "situation": "Ao planejar o desenvolvimento do time",
+      "motivation": "Comparar perfis selecionados e avaliar a cobertura por disciplina",
+      "outcome": "Identificar onde o grupo mais precisa de apoio"
+    }
+  ],
+  "visual_hierarchy": {
+    "title": "Hierarquia visual",
+    "checks": [
+      {
+        "label": "Identidade",
+        "status": "pass",
+        "notes": "O banner mostra o nome, o projeto e o papel informado. Diego começa sem respostas. O exemplo do portal fica separado."
+      },
+      {
+        "label": "Ação principal",
+        "status": "pass",
+        "notes": "O botão do perfil indica se é hora de iniciar, continuar ou revisar a avaliação."
+      },
+      {
+        "label": "Leitura",
+        "status": "pass",
+        "notes": "O formulário define o caminho. Depois, a ficha apresenta as respostas e a comparação por disciplina."
+      },
+      {
+        "label": "Agrupamento",
+        "status": "pass",
+        "notes": "Nível, área, ponte, progresso e pendências têm blocos próprios. A ficha completa também abre pela foto."
+      },
+      {
+        "label": "Prioridade no celular",
+        "status": "pass",
+        "notes": "As abas alternam entre a comparação por disciplina, o mapa e a teia. A navegação fica na base da tela."
+      },
+      {
+        "label": "Legibilidade",
+        "status": "pass",
+        "notes": "Os rótulos dos eixos usam abreviações nas telas menores. A lista detalhada preserva os nomes das disciplinas."
+      }
+    ]
+  },
+  "visual_style": {
+    "title": "Estilo visual",
+    "checks": [
+      {
+        "label": "Cor",
+        "status": "pass",
+        "notes": "O vermelho da Pitang identifica navegação ativa e ação principal sobre fundo azul-marinho."
+      },
+      {
+        "label": "Espaçamento",
+        "status": "pass",
+        "notes": "Margens e blocos seguem a grade de 8 px. O espaçamento interno de controles compactos usa subdivisões."
+      },
+      {
+        "label": "Tipografia",
+        "status": "pass",
+        "notes": "As fontes vêm da aplicação e as notas usam números de largura uniforme."
+      },
+      {
+        "label": "Superfícies",
+        "status": "pass",
+        "notes": "Painéis e indicadores reutilizam a base de Chánh Đại e as mesmas variáveis de borda, fundo e raio."
+      },
+      {
+        "label": "Ícones",
+        "status": "pass",
+        "notes": "Os ícones de interface vêm do registro Lucide Animated. O logotipo usa a imagem da Pitang."
+      },
+      {
+        "label": "Movimento",
+        "status": "pass",
+        "notes": "Entrada da ficha e animações de ícones curtas. O modo de movimento reduzido pode ser acionado nas ações do perfil."
+      }
+    ]
+  },
+  "accessibility": {
+    "title": "Acessibilidade",
+    "checks": [
+      {
+        "label": "Teclado",
+        "status": "pass",
+        "notes": "Ctrl+K abre a busca. Esc fecha a janela mesmo com texto. As setas permitem mudar de questão fora dos campos."
+      },
+      {
+        "label": "Foco",
+        "status": "pass",
+        "notes": "O estado de foco é visível ao usar teclado e os cartões reagem ao foco dos botões internos."
+      },
+      {
+        "label": "Contraste",
+        "status": "pass",
+        "notes": "Foi ajustado o contraste de textos e ações no tema escuro. O axe não detectou falhas de contraste nos estados auditados."
+      },
+      {
+        "label": "Nomes acessíveis",
+        "status": "pass",
+        "notes": "Botões apenas com ícones, foto, controles dos gráficos, campos e janelas possuem nomes acessíveis nos estados avaliados."
+      },
+      {
+        "label": "Alvos de toque",
+        "status": "warn",
+        "notes": "O cartão de métrica inteiro aceita toque. Ações do cabeçalho e do gráfico têm área ampliada. Os controles compactos em paisagem precisam de validação em aparelhos físicos."
+      },
+      {
+        "label": "Movimento reduzido",
+        "status": "pass",
+        "notes": "As preferências do sistema e a escolha local são consideradas."
+      },
+      {
+        "label": "Estrutura",
+        "status": "pass",
+        "notes": "A interface usa regiões de navegação, conteúdo principal, títulos, diálogos e avisos de estado."
+      },
+      {
+        "label": "Leitores de tela",
+        "status": "warn",
+        "notes": "Há verificações automatizadas de semântica. A leitura completa com NVDA e VoiceOver permanece sem validação manual."
+      }
+    ]
+  },
+  "navigation": {
+    "title": "Navegação",
+    "checks": [
+      {
+        "label": "Localização",
+        "status": "pass",
+        "notes": "A navegação indica a seção ativa e o cabeçalho mantém o caminho no desktop."
+      },
+      {
+        "label": "Endereços",
+        "status": "pass",
+        "notes": "As sete seções têm endereços locais identificados por fragmento."
+      },
+      {
+        "label": "Troca de perfil",
+        "status": "pass",
+        "notes": "A barra lateral e o menu do avatar permitem trocar de pessoa e manter a seleção ao recarregar."
+      },
+      {
+        "label": "Busca",
+        "status": "pass",
+        "notes": "A pesquisa encontra atividades e competências com ou sem acentos."
+      },
+      {
+        "label": "Telas pequenas",
+        "status": "pass",
+        "notes": "A navegação migra para a base da tela. O menu Mais ações reúne as opções complementares."
+      },
+      {
+        "label": "Listas",
+        "status": "pass",
+        "notes": "Paginação e etapas dividem o conteúdo sem exigir rolagem da página."
+      }
+    ]
+  },
+  "usability": {
+    "title": "Uso e retorno das ações",
+    "checks": [
+      {
+        "label": "Retomada",
+        "status": "pass",
+        "notes": "O perfil abre a próxima pendência e a seleção da pessoa é restaurada após recarregar."
+      },
+      {
+        "label": "Edição",
+        "status": "pass",
+        "notes": "Escolher novamente uma nota permite desfazer a marcação."
+      },
+      {
+        "label": "Comparação",
+        "status": "pass",
+        "notes": "A teia individual compara a autoavaliação, o esperado e o retorno da liderança. No time, a cobertura usa a maior nota por disciplina."
+      },
+      {
+        "label": "Rastreabilidade",
+        "status": "pass",
+        "notes": "O cartão Respondidas leva diretamente às competências obrigatórias preenchidas. A explicação do progresso diferencia respostas sem vivência e notas comparáveis."
+      },
+      {
+        "label": "Convites",
+        "status": "pass",
+        "notes": "A liderança recebe um link individual e o servidor recusa a reutilização após a resposta."
+      },
+      {
+        "label": "Persistência",
+        "status": "pass",
+        "notes": "A tela Perfis orienta que os dados ficam no navegador. As notas dos exemplos são ilustrativas."
+      }
+    ]
+  },
+  "forms": {
+    "title": "Formulários",
+    "checks": [
+      {
+        "label": "Contexto",
+        "status": "pass",
+        "notes": "Cada pergunta exibe a competência e opções de resposta."
+      },
+      {
+        "label": "Escalas",
+        "status": "pass",
+        "notes": "As notas das competências e os níveis de atuação das atividades técnicas têm escalas distintas."
+      },
+      {
+        "label": "Evidências",
+        "status": "pass",
+        "notes": "Os comentários pessoais e o retorno do líder são guardados em campos separados."
+      },
+      {
+        "label": "Importação",
+        "status": "pass",
+        "notes": "O teste da planilha original verificou 9 de 14 grupos válidos, mediana Sênior e zero pendências."
+      },
+      {
+        "label": "Falta de vivência",
+        "status": "pass",
+        "notes": "Os cálculos distinguem ausência de resposta, falta de oportunidade e nível zero."
+      },
+      {
+        "label": "Recuperação",
+        "status": "pass",
+        "notes": "As respostas ficam registradas por perfil durante o preenchimento e são recuperadas ao retornar."
+      }
+    ]
+  },
+  "onboarding": {
+    "title": "Primeiro acesso",
+    "checks": [
+      {
+        "label": "Exemplo inicial",
+        "status": "pass",
+        "notes": "O perfil de Diego usa as informações fornecidas. O perfil de exemplo contém as respostas da demonstração do portal."
+      },
+      {
+        "label": "Perfil próprio",
+        "status": "pass",
+        "notes": "É possível adicionar um perfil ou importar uma planilha pelo menu de perfis."
+      },
+      {
+        "label": "Explicação",
+        "status": "pass",
+        "notes": "Como funciona apresenta a escala do portal. A régua da stack mostra o mínimo usado na mediana e os totais por situação."
+      },
+      {
+        "label": "Progresso",
+        "status": "pass",
+        "notes": "A ficha exibe a porcentagem concluída e a avaliação sinaliza pendências."
+      },
+      {
+        "label": "Etapas",
+        "status": "pass",
+        "notes": "A jornada organiza base, casa, ponte e básico e permite acessar cada seção."
+      },
+      {
+        "label": "Próxima ação",
+        "status": "pass",
+        "notes": "Os resultados dão acesso às cinco listas para o PDI."
+      }
+    ]
+  },
+  "priority_fixes": [
+    {
+      "rank": 1,
+      "title": "Corrigido — conteúdo fora da área útil",
+      "description": "As telas pequenas alternam entre painéis. Os formulários, os diálogos e o resumo foram verificados em retrato e paisagem.",
+      "framework_reference": "20-patterns-chunking.md → Agrupamento de informações"
+    },
+    {
+      "rank": 2,
+      "title": "Corrigido — controles sem contexto ou foco perceptível",
+      "description": "Foram revisados nomes acessíveis, foco de teclado, contraste e fechamento da busca com Esc.",
+      "framework_reference": "27-patterns-accessibility.md → Teclado e semântica"
+    },
+    {
+      "rank": 3,
+      "title": "Corrigido — rótulos e ações compactos",
+      "description": "O radar técnico adapta os rótulos ao espaço disponível e as métricas têm área clicável ampliada.",
+      "framework_reference": "12-checklist-visual-style.md → Espaçamento e tipografia"
+    }
+  ],
+  "notes": "Revisão pelo roteiro tommygeoco/ui-audit, revisão eea862b35b6c472590c6c72b91e0cc2c184f5326. As verificações automatizadas complementam a inspeção visual. O teste em Chromium cobre 17 dimensões, 415 verificações de layout e 38 varreduras axe em desktop e celular. Ver tests/interface.mjs e tests/browser.mjs. Os resultados se aplicam aos estados testados e não constituem uma certificação de acessibilidade."
+}

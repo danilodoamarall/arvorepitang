@@ -1,0 +1,40 @@
+.preview {
+  composes: preview from "../devl-preview.module.css";
+}
+
+/* Keep Replay within reach on screens shorter than the original hero. */
+@media (max-height: 703px) and (min-width: 640px),
+       (max-height: 612px) and (max-width: 639px) {
+  .preview section > div {
+    min-height: 100svh;
+    padding-block: clamp(1rem, 100svh - 31rem, 8rem) 4rem;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .preview section > div {
+    padding-block: 1rem 3rem;
+  }
+
+  .preview :global(.font-heading) {
+    max-width: none;
+    font-size: min(7.5vw, 13svh);
+    line-height: 1;
+  }
+}
+
+@media (max-height: 540px) {
+  .preview section p,
+  .preview section p + div {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 328px) {
+  .preview :global(.font-heading) { font-size: 40px; }
+}
+
+@media (max-height: 370px) and (orientation: landscape) {
+  .preview dialog { padding-block: 12px; }
+  .preview dialog > div { margin-block: 8px; gap: 6px; }
+}

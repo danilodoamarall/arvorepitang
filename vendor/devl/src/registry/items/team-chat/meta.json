@@ -1,0 +1,17 @@
+{
+  "name": "Team Chat",
+  "description": "Channels and DMs with grouped messages, reactions that roll their counts, and threads that open in a side panel; send something and a teammate starts typing back.",
+  "kind": "screen",
+  "category": "Comms",
+  "keywords": [
+    "chat",
+    "messaging",
+    "channels",
+    "direct messages",
+    "threads",
+    "reactions",
+    "composer",
+    "team"
+  ],
+  "no": 197
+}

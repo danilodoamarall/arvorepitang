@@ -1,0 +1,181 @@
+.preview {
+  composes: preview from "../devl-preview.module.css";
+  --gutter: 40px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 100svh;
+}
+
+.preview::before,
+.preview::after {
+  content: "";
+  flex: 0 1 var(--gutter);
+  min-height: 8px;
+}
+
+.preview > div {
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .preview {
+    --gutter: 56px;
+  }
+}
+
+.preview:has([data-results]) {
+  display: block;
+  height: auto;
+}
+
+.preview > div:has([data-results]) {
+  padding: 0;
+}
+
+.preview [data-compact-option] {
+  display: none;
+}
+
+/* Keep the original lettered answer rows. On small screens use the
+   portal's short level names alongside the full competency prompt. */
+@media (max-height: 720px), (max-width: 359px) and (max-height: 890px) {
+  .preview [data-compact-option] { display: inline; }
+  .preview [data-full-option] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 639px) and (min-height: 721px) and (max-height: 890px) {
+  .preview li button:has([data-full-option]) {
+    font-size: 13px;
+    line-height: 17px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+}
+
+@media (min-height: 609px) and (max-height: 750px) {
+  .preview [data-survey-stage] {
+    padding-block: 16px;
+  }
+  .preview [data-survey-stage] > ul {
+    margin-top: 16px;
+  }
+}
+
+.preview dd button {
+  display: -webkit-box;
+  /* Leave room for glyphs that extend past their advance width. */
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Only compress the card when shrinking the outer gutters isn't enough. */
+@media (max-height: 608px), (max-width: 639px) and (max-height: 657px) {
+  .preview > div {
+    padding-inline: 8px;
+  }
+
+  .preview [data-survey-header] {
+    padding: 8px 16px 0;
+  }
+
+  .preview [data-survey-content] {
+    min-height: 0;
+  }
+
+  .preview [data-survey-stage] {
+    padding: 12px 16px 16px;
+  }
+
+  .preview [data-survey-stage] > :is(ul, dl, div, button, h2) {
+    margin-top: 8px;
+  }
+
+  .preview [data-survey-footer] {
+    padding: 8px 16px;
+  }
+
+  .preview li button {
+    min-height: 44px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  .preview dd button {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-height: 540px) {
+  .preview [data-survey-stage] {
+    padding-block: 4px 8px;
+  }
+
+  .preview [data-survey-stage] > :first-child,
+  .preview [data-survey-footer] {
+    display: none;
+  }
+
+  .preview [data-survey-stage] h2 {
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  .preview dl > div {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-height: 468px) and (orientation: landscape) {
+  .preview [data-survey-stage] > :is(ul, dl) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preview li button {
+    min-height: 40px;
+    padding-block: 3px;
+    line-height: 16px;
+  }
+
+  .preview textarea {
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .preview [data-survey-stage] > div:has(textarea) > p {
+    display: none;
+  }
+}
+
+@media (max-height: 540px) {
+  .preview [data-survey-stage] h2 + p {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .preview li button {
+    font-size: 13px;
+    line-height: 16px;
+    padding-block: 4px;
+    min-height: 40px;
+  }
+}
+
+@media (max-height: 370px) {
+  .preview [data-survey-stage] h2 { font-size: 16px; line-height: 18px; }
+  .preview [data-survey-stage] h2 + p { line-height: 15px; margin-top: 4px; }
+  .preview [data-survey-stage] > ul { gap: 4px; }
+  .preview li button { min-height: 36px; padding: 3px 6px; gap: 6px; }
+  .preview [data-survey-stage] > dl > div { padding-block: 4px; }
+  .preview [data-survey-stage] > dl button { font-size: 12px; line-height: 16px; }
+}

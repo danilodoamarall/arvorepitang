@@ -1,0 +1,20 @@
+{
+  "name": "Money",
+  "description": "A personal finance home: the balance rolls digit by digit as you switch accounts or pay a bill, the payment lands in your transactions, spending donut and budgets at once, and each budget shows if you’re spending ahead of pace.",
+  "kind": "screen",
+  "category": "Personal",
+  "featured": true,
+  "keywords": [
+    "finance",
+    "budget",
+    "banking",
+    "dashboard",
+    "transactions",
+    "bills",
+    "spending",
+    "donut chart",
+    "odometer",
+    "personal"
+  ],
+  "no": 206
+}

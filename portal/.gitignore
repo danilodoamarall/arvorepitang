@@ -1,0 +1,5 @@
+.data/
+.vercel/
+.env*
+node_modules/
+public/kit.js
