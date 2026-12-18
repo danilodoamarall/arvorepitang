@@ -1,0 +1,3 @@
+# The live wrapper generator matches LF-delimited directives and source snippets.
+src/lib/**/*.tsx text eol=lf
+src/components/docs/live/*.tsx text eol=lf
