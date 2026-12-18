@@ -120,10 +120,16 @@ function Workspace({ db: initial, invite }) {
     if (!invite && key !== route) history.pushState(null, "", "#" + key);
     setFilter(tag);
     show(key);
-    requestAnimationFrame(() =>
-      document.querySelector(".pitang h1")?.focus({ preventScroll: true }),
-    );
   };
+  const lastScreen = useRef({ route, person: p.id });
+  useEffect(() => {
+    if (lastScreen.current.route === route && lastScreen.current.person === p.id) return;
+    lastScreen.current = { route, person: p.id };
+    const title = document.querySelector(".pitang .panel-body h1");
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }, [route, p.id]);
   const refresh = useCallback(
     async (silent = false) => {
       if (!p.pending || invite) return;

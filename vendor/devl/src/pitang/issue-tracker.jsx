@@ -9,7 +9,6 @@ import {
 } from "motion/react";
 import {
   ChevronDownIcon,
-  CalendarIcon,
   ListFilterIcon,
   PlusIcon,
   SearchIcon,
@@ -295,6 +294,9 @@ export function IssueTracker({
           "Sem vivência",
         ];
   const view = filter || opts[0];
+  const waiting = s.done < s.required.length;
+  const emptyPlan = pdi && view === "A desenvolver";
+  const emptyPending = view === "Pendentes";
   const source = stack ? s.tech.groups : s.items;
   const byView = (key) =>
     pdi
@@ -465,17 +467,16 @@ export function IssueTracker({
         tabIndex={-1}
       >
         <main className="relative flex min-w-0 flex-1 overflow-hidden bg-background @5xl:my-2 @5xl:me-2 @5xl:rounded-2xl @5xl:border @5xl:shadow-xs/5">
-          <section aria-label="Issues" className="flex min-w-0 flex-1 flex-col">
+          <section aria-label={title} className="flex min-w-0 flex-1 flex-col">
             <header className="flex h-13 shrink-0 items-center gap-2 border-b px-3 @lg:px-4">
               <h1 className="font-semibold">{title}</h1>
               <span className="text-muted-foreground text-xs tabular-nums">
                 {filtered.length}
               </span>
               <div className="ms-auto hidden items-center gap-3 text-xs text-muted-foreground @4xl:flex">
-                <span>{view}</span>
                 <span>
                   {issues.filter((i) => i.status !== "todo").length} de{" "}
-                  {issues.length} avaliadas
+                  {issues.length} {stack ? "grupos avaliados" : "avaliadas"}
                 </span>
                 <span>{levels[p.nivel]}</span>
               </div>
@@ -497,7 +498,7 @@ export function IssueTracker({
                 <label className="hidden h-8 w-36 @6xl:w-52 items-center gap-2 rounded-lg border bg-background px-2.5 text-muted-foreground shadow-xs/5 transition-shadow focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/16 @2xl:flex dark:bg-input/32">
                   <SearchIcon className="size-3.5 shrink-0" />
                   <input
-                    aria-label="Filter issues"
+                    aria-label="Buscar por nome ou ID"
                     className="min-w-0 flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground"
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
@@ -516,7 +517,7 @@ export function IssueTracker({
                   />
                   {query ? (
                     <button
-                      aria-label="Clear filter"
+                      aria-label="Limpar busca"
                       className="-me-1.5 flex size-6 cursor-pointer items-center justify-center rounded-md outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => setQuery("")}
                       type="button"
@@ -555,7 +556,7 @@ export function IssueTracker({
                         : show(true)
                   }
                 >
-                  <PlusIcon />
+                  {invite || stack ? <PlusIcon /> : <ListFilterIcon />}
                   <span className="hidden @lg:inline">
                     {invite
                       ? "Enviar avaliação"
@@ -601,8 +602,15 @@ export function IssueTracker({
                 </Button>
               </div>
             )}
+            <div className="tracker-hint">
+                <strong>{view} · </strong>
+                {pdi ? "Abra uma competência para ver o que praticar."
+                  : stack || (p.papel === "DV" && view === "Casa") ? "Abra um grupo e avalie cada atividade de 0 a 3."
+                  : p.papel === "DV" ? "Abra um item para avaliar a competência ou as atividades do grupo."
+                  : "Abra uma competência e escolha o nível de 1 a 4."}
+            </div>
             <div
-              aria-label={groups.length ? "Issues" : undefined}
+              aria-label={groups.length ? view : undefined}
               aria-multiselectable={groups.length ? true : undefined}
               className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
               ref={listRef}
@@ -614,11 +622,21 @@ export function IssueTracker({
                     <SearchIcon className="size-5" />
                   </span>
                   <p className="mt-3 font-medium">
-                    {query ? "Nenhum resultado" : "Lista vazia"}
+                    {query ? "Nenhum resultado" : emptyPlan ? "Nenhuma nota abaixo do esperado" : emptyPending ? "Tudo respondido" : "Nenhum item neste filtro"}
                   </p>
                   <p className="mt-1 text-muted-foreground text-xs">
-                    {query ? "Tente outro termo." : "Escolha outra lista."}
+                    {query ? "Confira o nome ou o código da competência." : emptyPlan
+                      ? waiting ? "Termine a avaliação para completar seu plano." : "Veja suas respostas e compare as notas com o nível esperado."
+                      : emptyPending ? "Você pode revisar as respostas a qualquer momento." : "Escolha outro filtro para ver mais itens."}
                   </p>
+                  <Button size="sm" variant="outline" className="mt-3" onClick={() => {
+                    if (query) setQuery("");
+                    else if (emptyPlan) go("competencias", waiting ? "Pendentes" : "");
+                    else if (emptyPending) goView(opts[0]);
+                    else show(true);
+                  }}>
+                    {query ? "Limpar busca" : emptyPlan && waiting ? "Ver pendentes" : emptyPlan || emptyPending ? "Revisar respostas" : "Escolher filtro"}
+                  </Button>
                 </div>
               ) : (
                 <LayoutGroup
@@ -681,7 +699,7 @@ export function IssueTracker({
                         </div>
                         {!isCollapsed && (
                           <ul role="none">
-                            <AnimatePresence initial={false}>
+                            <AnimatePresence initial={false} key={index}>
                               {g.items.map((issue) => {
                                 const isCursor = issue.id === cursor;
                                 const a = issue.assignee
@@ -702,7 +720,7 @@ export function IssueTracker({
                                     }}
                                   >
                                     <div
-                                      aria-label={`${issue.id} ${issue.title || "Untitled issue"}`}
+                                      aria-label={`${issue.id} ${issue.title || "Sem título"}`}
                                       onKeyDown={(e) => {
                                         if (
                                           e.key === "Enter" ||
@@ -764,8 +782,9 @@ export function IssueTracker({
                                             "text-muted-foreground",
                                         )}
                                         role="gridcell"
+                                        title={issue.title}
                                       >
-                                        {issue.title || "Untitled issue"}
+                                        {issue.title || "Sem título"}
                                       </span>
                                       <span className="hidden shrink-0 items-center gap-1 @3xl:flex">
                                         {issue.labels?.map((lid) => {
@@ -796,7 +815,6 @@ export function IssueTracker({
                                               : "text-muted-foreground",
                                           )}
                                         >
-                                          <CalendarIcon className="size-3" />
                                           {issue.due}
                                         </span>
                                       )}

@@ -252,6 +252,76 @@ test("Pitang · results use the active participant, and switching profiles keeps
   );
 });
 
+test("Pitang · the overview separates examples, incomplete answers and rated skills", async (t) => {
+  const { page, base, button } = await fixture(t);
+  await page.goto(base + "/painel");
+  await page.locator(".journey").waitFor();
+  assert.equal(await button("Iniciar autoavaliação").count(), 1);
+  assert.match(await page.locator(".story-content").innerText(), /Demonstração/);
+  assert.doesNotMatch(await page.locator(".story").innerText(), /[+]0%/);
+  await button("Iniciar autoavaliação").click();
+  await page.waitForURL("**/intake-survey*");
+  const role = data.papeis.find((r) => r.id === "QA");
+  const answers = {
+    role: role.nome, bridge: role.pontes[0].nome, level: "Pleno", name: "Marina Rocha",
+    IA1: data.comps.find((c) => c.id === "IA1").niveis[2],
+  };
+  await page.evaluate((answers) => sessionStorage.setItem(
+    "pitang.autoavaliacao.v3", JSON.stringify({ answers, step: 5 }),
+  ), answers);
+  await page.goto(base + "/painel");
+  await page.locator(".journey").waitFor();
+  assert.match(await page.locator(".journey").innerText(), /1 de 24/);
+  await page.locator('.story [data-score="IA1"]').waitFor();
+  assert.equal(await page.locator(".story [data-score]").count(), 1);
+  await page.getByRole("radio", { name: "Casa", exact: true }).click();
+  assert.equal(await page.getByRole("slider").count(), 0);
+  await button("Avaliar esta etapa").click();
+  await page.locator(".entry").first().waitFor();
+  assert.equal(await page.locator(".entry").count(), 9);
+  await button("Visão geral").click();
+  await button("Continuar avaliação").click();
+  await page.locator(".entry").first().waitFor();
+  assert.match(await page.locator(".tracker-hint").innerText(), /Pendentes/);
+  await button("Minha jornada").click();
+  await page.getByRole("button", { name: /Casa.*Testes/ }).press("Space");
+  await page.locator(".entry").first().waitFor();
+  assert.equal(await page.locator(".entry").count(), 9);
+});
+
+test("Pitang · a real technical zero is shown and the plan leads to the selected group", async (t) => {
+  const { page, base, button } = await fixture(t);
+  const role = data.papeis.find((r) => r.id === "DV");
+  const answers = {
+    role: role.nome,
+    name: "Marina Rocha",
+    level: "Pleno",
+    bridge: role.pontes[0].nome,
+  };
+  for (const c of data.comps) {
+    if (data.caminhos[role.pontes[0].id][c.id] && !c.tecnica)
+      answers[c.id] = data.na;
+  }
+  for (const task of data.tasks) answers[task.id] = data.scaleTech[0][0];
+  await page.goto(base + "/pour-hero");
+  await page.evaluate((answers) => {
+    sessionStorage.setItem(
+      "pitang.autoavaliacao.v3",
+      JSON.stringify({ answers, step: 300 }),
+    );
+  }, answers);
+  await page.goto(base + "/painel");
+  await page.locator(".score-heading").waitFor();
+  assert.match(await page.locator(".stage-summary").innerText(), /Stack técnica/);
+  assert.equal(await page.locator(".score-heading strong").innerText(), "0");
+  await page.getByRole("radio", { name: "Base", exact: true }).click();
+  assert.match(await page.locator(".empty-stage").innerText(), /sem vivência/);
+  await button("Ver plano de evolução").click();
+  await page.locator(".entry").first().click();
+  await page.getByRole("dialog").waitFor();
+  assert.match(await page.locator(".meta").innerText(), /Atividade 1/);
+});
+
 test("Pitang · navigation stays mounted and keeps its position across sections", async (t) => {
   const { page, base, button } = await fixture(t);
   await page.setViewportSize({ width: 1366, height: 768 });

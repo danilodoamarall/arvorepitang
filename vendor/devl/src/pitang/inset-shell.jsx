@@ -8,9 +8,7 @@ import {
   motion,
 } from "motion/react";
 import {
-  CalendarIcon,
   ChevronRightIcon,
-  PlusIcon,
   Share2Icon,
 } from "lucide-react";
 import { useId, useState } from "react";
@@ -27,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 const dot = {
+  brand: "bg-(--primary-ink)",
   orange: "bg-orange-500",
   teal: "bg-teal-500",
   cyan: "bg-cyan-500",
@@ -38,6 +37,7 @@ const dot = {
 };
 const ease = [0.23, 1, 0.32, 1];
 const soft = {
+  brand: "bg-(--primary-soft)",
   orange: "bg-orange-500/14",
   teal: "bg-teal-500/14",
   cyan: "bg-cyan-500/14",
@@ -50,7 +50,7 @@ const soft = {
 const spring = { type: "spring", stiffness: 420, damping: 36 };
 import { DownloadIcon } from "lucide-react";
 import { links, Portrait, Pager, useSize } from "./navigation";
-import { stages, levels } from "../../../../src/app/painel/workspace";
+import { stages, levels, stageTopic } from "../../../../src/app/painel/workspace";
 function PersonDot({ name, className }) {
   return (
     <Avatar className={cn("size-5", className)}>
@@ -95,6 +95,7 @@ function ProgressRing({ value, tone }) {
   );
 }
 const ringTone = {
+  brand: "stroke-(--primary-ink)",
   orange: "stroke-orange-500",
   teal: "stroke-teal-500",
   cyan: "stroke-cyan-500",
@@ -138,11 +139,8 @@ function Properties({ project, d, className }) {
           {members.length}
         </span>
       </dd>
-      <dt className={cn(row, "text-muted-foreground text-xs")}>Etapas</dt>
+      <dt className={cn(row, "text-muted-foreground text-xs")}>Nível</dt>
       <dd className={cn(row, "tabular-nums")}>
-        <CalendarIcon className="size-3.5 text-muted-foreground" />
-        {o.start}
-        <ChevronRightIcon className="size-3 text-muted-foreground" />
         {d.target}
       </dd>
       <dt className={cn(row, "text-muted-foreground text-xs")}>Projeto</dt>
@@ -164,7 +162,7 @@ function ProjectOverview({ project, d, go }) {
   const closed = d.total - d.open;
   const [width, height] = useSize();
   const [requested, turn] = useState(0);
-  const pages = height < 620 ? 4 : height < 752 || width < 1184 ? 2 : 1;
+  const pages = height < 620 ? 4 : height < 680 || width < 1184 ? 2 : 1;
   const page = Math.min(requested, pages - 1);
   return (
     <div
@@ -198,12 +196,12 @@ function ProjectOverview({ project, d, go }) {
 
         <LayoutGroup id={tabId}>
           <div
-            className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]"
-            role="tablist"
+            className="journey-links flex gap-1 border-b"
+            aria-label="Seções da avaliação"
           >
             {tabs.map((t) => (
               <button
-                aria-selected={tab === t.id}
+                aria-current={tab === t.id ? "page" : undefined}
                 className={cn(
                   "relative flex h-9 shrink-0 cursor-pointer items-center gap-1.5 px-2.5 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   tab === t.id
@@ -212,7 +210,6 @@ function ProjectOverview({ project, d, go }) {
                 )}
                 key={t.id}
                 onClick={() => go(t.id)}
-                role="tab"
                 type="button"
               >
                 {t.label}
@@ -235,7 +232,7 @@ function ProjectOverview({ project, d, go }) {
 
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-medium">Progresso</h2>
+            <h2 className="font-medium">Respostas</h2>
             <span className="text-muted-foreground text-xs tabular-nums">
               <span className="text-success-foreground">{d.week}</span> no alvo
               ou acima
@@ -279,29 +276,25 @@ function ProjectOverview({ project, d, go }) {
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Etapas</h2>
             <Button
-              onClick={() => go("competencias")}
+              onClick={() => go("competencias", d.open ? "Pendentes" : "")}
               className="-me-2"
               size="xs"
               variant="ghost"
             >
-              <PlusIcon />
-              Avaliar
+              {d.open ? "Ver pendentes" : "Revisar respostas"}
+              <ChevronRightIcon />
             </Button>
           </div>
           <ul className="divide-y rounded-xl border bg-card">
             {d.milestones.map((m) => {
               const done = m.done === 100;
               return (
-                <li
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => go("competencias", m.stage)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") go("competencias", m.stage);
-                  }}
-                  className="cursor-pointer flex h-11 items-center gap-3 px-3.5"
-                  key={m.name}
-                >
+                <li key={m.stage} className="h-11">
+                  <button
+                    className="flex h-full w-full cursor-pointer items-center gap-3 px-3.5 text-left hover:bg-accent/60"
+                    onClick={() => go("competencias", m.stage)}
+                    title={m.name}
+                  >
                   <span
                     aria-label={done ? "Concluída" : `${m.done}% concluído`}
                     className={cn(
@@ -328,6 +321,7 @@ function ProjectOverview({ project, d, go }) {
                   <span className="w-14 text-right text-muted-foreground text-xs tabular-nums">
                     {m.date}
                   </span>
+                  </button>
                 </li>
               );
             })}
@@ -335,7 +329,11 @@ function ProjectOverview({ project, d, go }) {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Competências a desenvolver</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-medium">A desenvolver</h2>
+            {d.updates.length > 0 && <Button variant="ghost" size="xs" onClick={() => go("plano")}>Ver plano <ChevronRightIcon /></Button>}
+          </div>
+          {!d.updates.length && <p className="text-muted-foreground">{d.open ? "Continue a avaliação para identificar o que praticar." : "Nenhuma nota abaixo do esperado."}</p>}
           <ul className="relative flex flex-col gap-4 before:absolute before:top-3 before:bottom-3 before:left-[9.5px] before:w-px before:bg-border">
             {d.updates.map((u) => (
               <li className="relative flex gap-3" key={u.target}>
@@ -344,8 +342,7 @@ function ProjectOverview({ project, d, go }) {
                   name={u.who}
                 />
                 <p className="min-w-0 flex-1 text-pretty text-muted-foreground leading-5">
-                  <span className="font-medium text-foreground">{u.who}</span>{" "}
-                  {u.what} <span className="text-foreground">{u.target}</span>
+                  <span className="text-foreground">{u.target}</span>
                   {u.to && (
                     <>
                       {" "}
@@ -353,14 +350,14 @@ function ProjectOverview({ project, d, go }) {
                     </>
                   )}
                 </p>
-                <span className="text-muted-foreground text-xs tabular-nums leading-5">
+                <span className="shrink-0 text-muted-foreground text-xs tabular-nums leading-5">
                   {u.time}
                 </span>
               </li>
             ))}
           </ul>
         </section>
-        <Pager index={page} total={pages} set={turn} />
+        <Pager index={page} total={pages} set={turn} labels={pages === 4 ? ["Perfil", "Respostas", "Etapas", "A desenvolver"] : ["Resumo", "Etapas e plano"]} />
       </div>
 
       <aside
@@ -383,7 +380,7 @@ function ProjectOverview({ project, d, go }) {
 export function InsetShell({ p, s, db, go, open }) {
   const className = "journey-block";
   const trail = ["Pitang", "Competências", "Minha jornada"];
-  const project = { name: "Minha jornada", tone: "orange", id: p.id };
+  const project = { name: "Minha jornada", tone: "brand", id: p.id };
   const members = db.people
     .filter((a) => a.id === p.id || (a.project && a.project === p.project))
     .slice(0, 4);
@@ -396,7 +393,7 @@ export function InsetShell({ p, s, db, go, open }) {
     target: levels[p.nivel],
     targetIn: s.bridge.nome,
     targetNote: s.bridge.porque,
-    o: { lead: p.name, start: "Base", team: p.project || "Pitang" },
+    o: { lead: p.name, team: p.project || "Pitang" },
     members: members.map((a) => a.name),
     badge: {
       variant: "success",
@@ -407,7 +404,7 @@ export function InsetShell({ p, s, db, go, open }) {
         n = rows.filter((c) => c.me != null).length;
       return {
         stage,
-        name: stage,
+        name: stage + " · " + stageTopic(stage, s),
         done: Math.round((100 * n) / rows.length),
         date: n + " / " + rows.length,
       };
@@ -418,7 +415,7 @@ export function InsetShell({ p, s, db, go, open }) {
       .map((c) => ({
         who: c.relation,
         target: c.nome,
-        time: c.v + " / " + c.target,
+        time: "Nota " + c.v + " · Alvo " + c.target,
       })),
   };
   const children = <ProjectOverview project={project} d={d} go={go} />;
@@ -465,8 +462,7 @@ export function InsetShell({ p, s, db, go, open }) {
                             <>
                               <BreadcrumbLink
                                 className="truncate"
-                                href="#"
-                                onClick={(e) => e.preventDefault()}
+                                href={i === 0 ? "#visao" : "#competencias"}
                               >
                                 {crumb}
                               </BreadcrumbLink>

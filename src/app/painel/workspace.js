@@ -18,6 +18,14 @@ export { importV3 } from "../../../portal/public/import.js";
 const key = "pitang.painel.v3";
 const draftKey = "pitang.autoavaliacao.v3";
 export const stages = ["Base", "Casa", "Ponte", "Básico"];
+export function stageTopic(stage, s) {
+  return {
+    Base: "Fundamentos de IA",
+    Casa: s.p.id === "DV" ? "Stack técnica" : data.disc[s.p.casa].curto,
+    Ponte: s.bridge.nome,
+    Básico: "Outras disciplinas",
+  }[stage];
+}
 export const status = {
   forte: "Pontos fortes",
   esperado: "No esperado",

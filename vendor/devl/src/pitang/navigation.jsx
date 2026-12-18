@@ -206,10 +206,11 @@ export function PanelNavigation({ p, route, go, invite }) {
     </TooltipProvider>
   );
 }
-export function Pager({ index, total, set }) {
+export function Pager({ index, total, set, labels }) {
   if (total < 2) return null;
   return (
     <div className="flex shrink-0 justify-end items-center gap-2 border-t px-4 h-10 text-muted-foreground text-xs tabular-nums">
+      {labels && <span className="me-auto font-medium text-foreground">{labels[index]}</span>}
       <span aria-live="polite">
         {index + 1} de {total}
       </span>

@@ -1,7 +1,7 @@
 // Adapted from devl.dev/blocks/revenue-overview by Sean Brydon, MIT. See vendor/devl/LICENSE.
 "use client";
 import { ThemeSlot } from "./navigation";
-import { ArrowDownRightIcon, ArrowUpRightIcon, ChevronDownIcon, ChevronRightIcon, ClipboardIcon, DownloadIcon, HandshakeIcon, MegaphoneIcon, TagIcon, TruckIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, TrendingUpIcon, TargetIcon, ChevronDownIcon, ChevronRightIcon, ClipboardIcon, DownloadIcon, CircleHelpIcon } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -29,6 +29,7 @@ import {
   data,
   levels,
   stages,
+  stageTopic,
   status as labels,
   numeric,
 } from "../../../../src/app/painel/workspace";
@@ -42,7 +43,7 @@ const bucketLabel = (model, t) => model.buckets[t].label,
 const KINDS = {
   promo: {
     label: "A desenvolver",
-    icon: MegaphoneIcon,
+    icon: TargetIcon,
     dot: "fill-violet-500 dark:fill-violet-400",
     band: "fill-violet-500/8 dark:fill-violet-400/7",
     stem: "stroke-violet-500/50 dark:stroke-violet-400/50",
@@ -50,7 +51,7 @@ const KINDS = {
   },
   pricing: {
     label: "No esperado",
-    icon: TagIcon,
+    icon: CheckIcon,
     dot: "fill-sky-500 dark:fill-sky-400",
     band: "fill-sky-500/8 dark:fill-sky-400/7",
     stem: "stroke-sky-500/50 dark:stroke-sky-400/50",
@@ -58,7 +59,7 @@ const KINDS = {
   },
   partner: {
     label: "Ponto forte",
-    icon: HandshakeIcon,
+    icon: TrendingUpIcon,
     dot: "fill-teal-500 dark:fill-teal-400",
     band: "fill-teal-500/8 dark:fill-teal-400/7",
     stem: "stroke-teal-500/50 dark:stroke-teal-400/50",
@@ -66,7 +67,7 @@ const KINDS = {
   },
   incident: {
     label: "Sem vivência",
-    icon: TruckIcon,
+    icon: CircleHelpIcon,
     dot: "fill-amber-500 dark:fill-amber-400",
     band: "fill-amber-500/10 dark:fill-amber-400/7",
     stem: "stroke-amber-500/60 dark:stroke-amber-400/60",
@@ -79,9 +80,8 @@ const SHADES = [
   "bg-(--primary-ink)/32",
   "bg-(--primary-ink)/16",
 ];
-const percent = (n) => `${n < 0 ? "−" : "+"}${Math.abs(n * 100).toFixed(0)}%`;
-const tone = (n) =>
-  n < 0 ? "text-destructive-foreground" : "text-success-foreground";
+const difference = (n) => n === 0 ? "No alvo" : (n > 0 ? "+" : "−") + Math.abs(n) + (Math.abs(n) === 1 ? " pt" : " pts");
+const tone = (n) => n < 0 ? "text-destructive-foreground" : n > 0 ? "text-success-foreground" : "text-muted-foreground";
 const ease = [0.23, 1, 0.32, 1];
 const pressable =
   "transition-[color,background-color,scale] duration-150 ease-out active:scale-[0.97]";
@@ -184,14 +184,15 @@ function resample(values) {
   out.push({ at: n - 1, v: values[n - 1] });
   return out;
 }
-function niceTicks(max) {
-  const raw = Math.max(max, 1) / 4;
-  const exp = 10 ** Math.floor(Math.log10(raw));
-  const f = raw / exp;
-  const step =
-    (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * exp;
-  const count = Math.ceil(max / step);
-  return Array.from({ length: count + 1 }, (_, k) => k * step);
+// A missing response breaks the curve. Zero is a real technical level.
+function scoreSegments(buckets) {
+  const groups = [];
+  buckets.forEach((bucket, i) => {
+    if (!bucket.rated) return;
+    if (!buckets[i - 1]?.rated) groups.push({ start: i, values: [] });
+    groups.at(-1).values.push(bucket.value);
+  });
+  return groups.filter((g) => g.values.length > 1);
 }
 function axisTicks(model, plotW) {
   const n = model.buckets.length;
@@ -285,39 +286,20 @@ function RangeSwitch({ value, onChange }) {
     </SegmentedControl>
   );
 }
-function Highlight({ children, className }) {
-  return (
-    <span className={cn("font-semibold text-foreground", className)}>
-      {children}
-    </span>
-  );
-}
 function Summary({ model }) {
-  const { met, total, p, stage } = model;
+  const { met, total, stage, topic, buckets } = model;
+  const omitted = buckets.length - total;
   return (
-    <div className="min-w-0 @3xl:min-h-24">
-      <p className="max-w-[46rem] text-balance font-heading text-[22px] text-muted-foreground leading-[1.3] tracking-[-0.015em] @3xl:text-[27px] @3xl:leading-[1.25]">
-        <Highlight>
-          {total ? (
-            <>
-              <Rolling format={compact} value={met} /> de {total}
-            </>
-          ) : (
-            "Sem notas"
-          )}
-        </Highlight>{" "}
-        {total ? "competências no alvo ou acima em " : "para comparar em "}
-        <Highlight className={tone(0)}>{stage}</Highlight>.{" "}
-        {model.gaps > 0 ? (
+    <div className="stage-summary" aria-live="polite">
+      <h2 className="font-heading font-semibold tracking-tight">{stage} · {topic}</h2>
+      <p className="text-muted-foreground">
+        {total > 0 ? (
           <>
-            {model.gaps} a desenvolver em <Highlight>{model.area}</Highlight>.
+            <strong className="text-foreground">{met} de {total}</strong>{" "}
+            {total === 1 ? "nota atingiu o alvo." : "notas atingiram o alvo."}
+            {omitted > 0 && ` Sem nota: ${omitted}.`}
           </>
-        ) : null}
-      </p>
-      <p className="mt-2 text-pretty text-muted-foreground text-sm">
-        {p.demo ? "Exemplo do portal" : p.name} · {model.role} ·{" "}
-        {levels[p.nivel]}
-        {p.project && " · " + p.project}
+        ) : "Esta etapa ainda não tem notas para comparar."}
       </p>
     </div>
   );
@@ -346,14 +328,14 @@ function StoryChart({ model, handlers, cardId }) {
   const ready = mounted && size.width > 0 && size.height > 0;
   const measure = useTextWidth(surfaceRef, ready);
   const [scrub, setScrub] = useState(null);
-  const [focused, setFocused] = useState(false);
+
   const { buckets } = model;
   const n = buckets.length;
   const width = size.width;
   const height = size.height;
   const wide = width >= 560;
-  const rows = wide ? 2 : 1;
-  const pad = { l: 44, r: 12, t: wide ? 74 : 44, b: 28 };
+  const rows = wide && height > 260 ? 2 : 1;
+  const pad = { l: 44, r: 12, t: rows === 2 ? 74 : 44, b: 28 };
   const plotW = Math.max(1, width - pad.l - pad.r);
   const base = Math.max(pad.t + 1, height - pad.b);
   const plotH = base - pad.t;
@@ -365,14 +347,14 @@ function StoryChart({ model, handlers, cardId }) {
         : null,
     [buckets],
   );
-  const ticks = niceTicks(Math.max(...values, ...(prevValues ?? [0])) * 1.04);
+  const ticks = model.technical ? [0, 1, 2, 3] : [1, 2, 3, 4];
   const top = ticks[ticks.length - 1] || 1;
   const x = (i) => pad.l + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-  const y = (v) => base - (v / top) * plotH;
+  const y = (v) => base - ((v - ticks[0]) / (top - ticks[0])) * plotH;
   const morph = reduce
     ? { duration: 0 }
     : { type: "spring", visualDuration: 0.38, bounce: 0 };
-  const samples = useMemo(() => resample(values), [values]);
+  const segments = useMemo(() => scoreSegments(buckets), [buckets]);
   const prevSamples = useMemo(
     () => (prevValues ? resample(prevValues) : null),
     [prevValues],
@@ -383,23 +365,23 @@ function StoryChart({ model, handlers, cardId }) {
         (p, k) => `${k ? "L" : "M"}${x(p.at).toFixed(1)},${y(p.v).toFixed(1)}`,
       )
       .join("");
-  const line = toPath(samples);
-  const area = `${line}L${x(n - 1).toFixed(1)},${base}L${x(0).toFixed(1)},${base}Z`;
+  const paths = segments.map(({ start, values }) => {
+    const end = start + values.length - 1;
+    const line = toPath(resample(values).map((p) => ({ ...p, at: p.at + start })));
+    return { id: start + "-" + end, line, area: line + "L" + x(end) + "," + base + "L" + x(start) + "," + base + "Z" };
+  });
   const prevLine = prevSamples ? toPath(prevSamples) : null;
   const open = model.moments.find((m) => m.id === handlers.openId) ?? null;
   const scrubIndex =
     scrub && scrub.range === model.range ? Math.min(scrub.i, n - 1) : null;
-  const active = scrubIndex ?? open?.i0 ?? n - 1;
+  const active = scrubIndex ?? open?.i0 ?? model.priority.i0;
   const showCrosshair = scrubIndex !== null || open !== null;
   const bucket = buckets[active];
-  const delta = bucket.prev ? bucket.value / bucket.prev - 1 : null;
-  const here = model.moments.filter((m) => active >= m.i0 && active <= m.i1);
-  const label = bucketLabel(model, bucket.t, true);
-  const prevLabel = "alvo";
-  const widest = money(Math.max(...values)).length;
+  const delta = bucket.value - bucket.prev;
+  const label = bucketLabel(model, bucket.t);
   const chipText = (m) => ({
     label: m.short ?? m.title,
-    delta: m.impact ? percent(m.impact.change) : "",
+    delta: m.impact?.change ? difference(m.impact.change) : "",
   });
   const placement = useMemo(() => {
     if (!ready) return new Map();
@@ -421,7 +403,7 @@ function StoryChart({ model, handlers, cardId }) {
   const valueText =
     label +
     ", " +
-    (bucket.rated ? money(bucket.value) : "sem nota") +
+    (bucket.rated ? money(bucket.value) : bucket.absent) +
     ", alvo " +
     bucket.prev;
   const indexAt = (e) => {
@@ -470,54 +452,15 @@ function StoryChart({ model, handlers, cardId }) {
       aria-label="Competências"
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="score-heading">
         <div className="min-w-0">
-          <div className="flex h-5 min-w-0 items-center gap-2 text-muted-foreground text-xs">
-            <span className="shrink-0 tabular-nums">
-              {showCrosshair || focused ? label : `${label}`}
+          <h3 className="font-medium">{bucket.id} · {label}</h3>
+          <div className="flex items-baseline gap-2 text-xs tabular-nums">
+            <strong className="font-heading text-xl">{bucket.rated ? bucket.value : "—"}</strong>
+            <span className="text-muted-foreground">de {top} · Alvo {bucket.prev}</span>
+            <span className={cn("font-medium", bucket.rated && tone(delta))}>
+              {bucket.rated ? difference(delta) : bucket.absent}
             </span>
-            {here[0] && (
-              <span
-                className={cn(
-                  "inline-flex h-5 min-w-0 items-center gap-1 rounded-full ps-0.5 pe-2 font-medium",
-                  KINDS[here[0].kind].soft,
-                )}
-              >
-                <KindIcon
-                  className="size-4 bg-transparent"
-                  kind={here[0].kind}
-                />
-                <span className="truncate">{here[0].title}</span>
-              </span>
-            )}
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span
-              className="font-heading font-semibold text-[28px] leading-none tracking-[-0.02em] tabular-nums"
-              style={{ minWidth: `${widest * 0.6}em` }}
-            >
-              {bucket.rated ? money(bucket.value) : "—"}
-            </span>
-            {bucket.rated && delta !== null && bucket.prev !== null && (
-              <span className="inline-flex items-center gap-1 text-xs tabular-nums">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-0.5 font-medium",
-                    tone(delta),
-                  )}
-                >
-                  {delta < 0 ? (
-                    <ArrowDownRightIcon aria-hidden className="size-3.5" />
-                  ) : (
-                    <ArrowUpRightIcon aria-hidden className="size-3.5" />
-                  )}
-                  {percent(delta)}
-                </span>
-                <span className="text-muted-foreground">
-                  vs {prevLabel} · {money(bucket.prev)}
-                </span>
-              </span>
-            )}
           </div>
         </div>
         <div
@@ -526,7 +469,7 @@ function StoryChart({ model, handlers, cardId }) {
         >
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full bg-(--primary-ink)" />
-            Resultado
+            {bucket.reviewed ? "Nota revisada" : "Nota"}
           </span>
           {prevValues && (
             <span className="inline-flex items-center gap-1.5">
@@ -541,7 +484,7 @@ function StoryChart({ model, handlers, cardId }) {
                   y2={1}
                 />
               </svg>
-              Esperado
+              Alvo
             </span>
           )}
         </div>
@@ -562,10 +505,10 @@ function StoryChart({ model, handlers, cardId }) {
           aria-valuetext={valueText}
           className="absolute inset-0 cursor-crosshair touch-pan-y rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onBlur={() => {
-            setFocused(false);
+
             setScrub(null);
           }}
-          onFocus={() => setFocused(true)}
+
           onKeyDown={onKeyDown}
           onPointerDown={(e) => {
             if (handlers.pinnedId) handlers.onToggle(handlers.pinnedId);
@@ -707,21 +650,12 @@ function StoryChart({ model, handlers, cardId }) {
                     transition={morph}
                   />
                 )}
-                <motion.path
-                  animate={{ d: area }}
-                  fill={`url(#${fadeId})`}
-                  initial={false}
-                  transition={morph}
-                />
-                <motion.path
-                  animate={{ d: line }}
-                  className="fill-none stroke-(--primary-ink)"
-                  initial={false}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  transition={morph}
-                />
+                {paths.map(({id, line, area}) => (
+                  <g key={id}>
+                    <motion.path animate={{d: area}} fill={`url(#${fadeId})`} initial={false} transition={morph} />
+                    <motion.path animate={{d: line}} className="fill-none stroke-(--primary-ink)" initial={false} strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} transition={morph} />
+                  </g>
+                ))}
               </g>
 
               {model.moments.map((m) => {
@@ -736,7 +670,7 @@ function StoryChart({ model, handlers, cardId }) {
                   <motion.g
                     animate={{ opacity: 1 }}
                     initial={{ opacity: 0 }}
-                    key={`mark-${model.range}-${m.id}`}
+                    key={`mark-${model.range}-${m.id}`} data-score={m.id}
                     transition={settle}
                   >
                     {spot && (
@@ -778,30 +712,11 @@ function StoryChart({ model, handlers, cardId }) {
                       strokeWidth={1.5}
                     />
                   )}
-                  <circle
-                    className="fill-(--primary-ink) stroke-background"
-                    cx={x(active)}
-                    cy={y(values[active])}
-                    r={4.5}
-                    strokeWidth={2}
-                  />
+                  {bucket.rated && (
+                    <circle className="fill-(--primary-ink) stroke-background" cx={x(active)} cy={y(values[active])} r={4.5} strokeWidth={2} />
+                  )}
                 </g>
-              ) : (
-                <motion.circle
-                  animate={{ opacity: 1 }}
-                  className="fill-(--primary-ink) stroke-background"
-                  cx={x(n - 1)}
-                  cy={y(values[n - 1])}
-                  initial={{ opacity: 0 }}
-                  key={`end-${model.range}`}
-                  r={4}
-                  strokeWidth={2}
-                  transition={{
-                    duration: reduce ? 0 : 0.2,
-                    delay: reduce ? 0 : 0.36,
-                  }}
-                />
-              )}
+              ) : null}
             </svg>
           )}
         </div>
@@ -821,8 +736,8 @@ function StoryChart({ model, handlers, cardId }) {
                     opacity: 1,
                     scale: 1,
                   }}
-                  aria-controls={isOpen ? cardId : undefined}
-                  aria-expanded={isOpen}
+                  aria-controls={isOpen && height > 275 ? cardId : undefined}
+                  aria-pressed={handlers.pinnedId === m.id}
                   aria-label={`Competência ${m.title}, ${momentDates(m)}`}
                   className={cn(
                     "absolute top-0 left-0 z-10 inline-flex h-6 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border bg-background text-xs shadow-xs/5 outline-none before:absolute before:-inset-x-1 before:-inset-y-1 focus-visible:ring-2 focus-visible:ring-ring",
@@ -857,7 +772,7 @@ function StoryChart({ model, handlers, cardId }) {
                   }}
                   type="button"
                 >
-                  <KindIcon className="size-4" kind={m.kind} />
+                  {spot.compact ? <span className="text-[10px] font-medium">{text.label}</span> : <KindIcon className="size-4" kind={m.kind} />}
                   {!spot.compact && (
                     <>
                       <span className="font-medium">{text.label}</span>
@@ -874,7 +789,7 @@ function StoryChart({ model, handlers, cardId }) {
         </AnimatePresence>
 
         <AnimatePresence>
-          {ready && open && (
+          {ready && open && height > 275 && (
             <motion.div
               animate={{ opacity: 1, scale: 1, x: cardLeft, y: cardTop }}
               className="pointer-events-none absolute top-0 left-0 z-20 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg/5"
@@ -919,7 +834,7 @@ function StoryChart({ model, handlers, cardId }) {
                       tone(open.impact.change),
                     )}
                   >
-                    {percent(open.impact.change)}
+                    {difference(open.impact.change)}
                   </span>
                 </div>
               )}
@@ -936,23 +851,20 @@ function Breakdown({ model }) {
   const [hover, setHover] = useState(null);
   const ranked = [...model.channels].sort((a, b) => b.total - a.total);
   const total = ranked.reduce((s, c) => s + c.total, 0) || 1;
-  const hasPrev = model.prevTotal !== null;
+
   return (
     <section aria-labelledby={titleId} className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-medium text-sm" id={titleId}>
-          Distribuição
+          Notas da etapa
         </h2>
-        {hasPrev && (
-          <span className="text-muted-foreground text-xs">vs last period</span>
-        )}
       </div>
       <div
         aria-label={`Distribuição: ${ranked.map((c) => `${c.label} ${Math.round((c.total / total) * 100)}%`).join(", ")}`}
         className="mt-3 flex h-2.5 gap-[3px]"
         role="img"
       >
-        {ranked.map((c, i) => (
+        {ranked.filter((c) => c.total > 0).map((c, i) => (
           <div
             className={cn(
               "h-full min-w-1 basis-0 rounded-full transition-[flex-grow,opacity] duration-300 ease-out motion-reduce:transition-none",
@@ -966,7 +878,7 @@ function Breakdown({ model }) {
       </div>
       <ol className="-mx-2 mt-2 flex flex-col">
         {ranked.map((c, i) => {
-          const change = c.total - c.prev;
+
           return (
             <motion.li
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-1 transition-colors duration-150 [@media(hover:hover)]:hover:bg-accent/60"
@@ -988,7 +900,7 @@ function Breakdown({ model }) {
               <div className="min-w-0">
                 <div className="truncate">{c.label}</div>
                 <div className="text-muted-foreground text-xs tabular-nums">
-                  {Math.round((c.total / total) * 100)}% do total
+                  {Math.round((c.total / total) * 100)}% das notas
                 </div>
               </div>
               <div className="text-right">
@@ -997,11 +909,6 @@ function Breakdown({ model }) {
                   format={compact}
                   value={c.total}
                 />
-                {hasPrev && (
-                  <div className={cn("text-xs tabular-nums", tone(change))}>
-                    {c.prev} de {model.total} com nota
-                  </div>
-                )}
               </div>
             </motion.li>
           );
@@ -1010,7 +917,7 @@ function Breakdown({ model }) {
     </section>
   );
 }
-function MomentList({ model, handlers, cardId }) {
+function MomentList({ model, handlers, go, open }) {
   const titleId = useId();
   return (
     <section
@@ -1021,28 +928,25 @@ function MomentList({ model, handlers, cardId }) {
         <h2 className="font-medium text-sm" id={titleId}>
           Competências
         </h2>
-        <span className="text-muted-foreground text-xs tabular-nums">
-          {model.moments.length
-            ? `${model.moments.length} em destaque`
-            : "Sem notas"}
-        </span>
+        <button className="story-link" onClick={() => go("competencias", model.stage)}>
+          Ver todas ({model.buckets.length}) <ChevronRightIcon size={14} />
+        </button>
       </div>
       {model.moments.length ? (
-        <ul className="-mx-2.5 mt-1.5 flex min-h-0 flex-col overflow-y-auto p-0.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-1.25rem),transparent)] [scrollbar-width:thin]">
-          {model.moments.map((m) => {
+        <ul className="-mx-2.5 mt-1.5 flex min-h-0 flex-col p-0.5">
+          {model.highlights.map((m) => {
             const isOpen = handlers.openId === m.id;
             return (
               <li key={m.id}>
                 <button
-                  aria-controls={isOpen ? cardId : undefined}
-                  aria-expanded={isOpen}
+                  title={m.title}
                   className={cn(
                     "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)]:hover:bg-accent/60",
                     pressable,
                     isOpen && "bg-accent [@media(hover:hover)]:hover:bg-accent",
                   )}
                   onBlur={() => handlers.onFocus(null)}
-                  onClick={() => handlers.onToggle(m.id)}
+                  onClick={() => open({ kind: model.technical ? "task" : "rate", id: m.id })}
                   onFocus={() => handlers.onFocus(m.id)}
                   onPointerEnter={(e) =>
                     e.pointerType === "mouse" && handlers.onHover(m.id)
@@ -1064,7 +968,7 @@ function MomentList({ model, handlers, cardId }) {
                         tone(m.impact.change),
                       )}
                     >
-                      {percent(m.impact.change)}
+                      {difference(m.impact.change)}
                     </span>
                   )}
                 </button>
@@ -1080,38 +984,50 @@ function MomentList({ model, handlers, cardId }) {
     </section>
   );
 }
-export function RevenueStory({ s, p, go, open, copy }) {
+export function RevenueStory({ s, p, go, open, copy, db }) {
   const section = { label: "Visão geral" },
     store = { name: "Pitang" },
     className = "story";
   const [width, height] = useSize();
   const [panel, changePanel] = useState(0);
-  const pages = height < 560 ? 3 : width < 952 ? 2 : 1;
-  const activePanel = Math.min(panel, pages - 1);
+  const pages = height < 560 ? 3 : width < 1008 ? 2 : 1;
+
   const defaultRange =
     stages.find((k) =>
       s.required.some((c) => c.relation === k && numeric(c.v)),
     ) || "Base";
-  const onRangeChange = undefined;
+  const pending = s.required.length - s.done;
+  const survey = db.people.find((person) => person.survey);
+  const gaps = s.count("desenvolver");
+  const next = p.demo
+    ? { label: survey ? "Minha avaliação" : "Iniciar autoavaliação", run: () => go("avaliacao") }
+    : pending
+      ? { label: s.done ? "Continuar avaliação" : "Iniciar avaliação", run: () => go("competencias", "Pendentes") }
+      : gaps
+        ? { label: "Ver plano de evolução", run: () => go("plano") }
+        : { label: "Revisar respostas", run: () => go("competencias") };
   const cardId = useId();
   const [range, setRange] = useState(defaultRange);
   const [hoverId, setHoverId] = useState(null);
   const [focusId, setFocusId] = useState(null);
   const [pinnedId, setPinnedId] = useState(null);
-  const [status, setStatus] = useState(null);
+
   const items = s.required.filter((c) => c.relation === range);
   const buckets = items.map((c, i) => ({
     id: c.id,
     label: c.nome,
+    reviewed: c.group ? c.group.rows.some(t => numeric(p.review[t.id])) : numeric(c.leader),
     t: i,
-    value: numeric(c.v) ? c.v : 0,
+    value: numeric(c.v) ? c.v : null,
     prev: c.target,
     rated: numeric(c.v),
+    absent: c.unavailable ? "Sem vivência" : "Pendente",
   }));
   const total = buckets.filter((b) => b.rated).length;
+  const activePanel = total ? Math.min(panel, pages - 1) : 0;
   const channels = Object.entries(labels).map(([key, label]) => {
     const count = items.filter((c) => c.status === key).length;
-    return { key, label, total: count, prev: count };
+    return { key, label, total: count };
   });
   const moments = items
     .flatMap((c, i) =>
@@ -1132,39 +1048,33 @@ export function RevenueStory({ s, p, go, open, copy }) {
               note: c.frase,
               impact: {
                 text: "Em relação ao alvo",
-                change: c.v / c.target - 1,
+                change: c.v - c.target,
               },
             },
           ]
         : [],
     )
-    .slice(
-      0,
-      pages === 1
-        ? Math.max(1, Math.min(5, Math.floor((height - 500) / 48)))
-        : Math.min(5, Math.max(1, Math.floor((height - 280) / 48))),
-    );
+    .sort((a,b) => a.impact.change - b.impact.change);
+  // Reserve space for the profile, stage controls and score distribution.
+  const reserved = pages === 1 ? 480 : pages === 2 ? 530 : 184;
+  const limit = Math.min(5, Math.max(1, Math.floor((height - reserved) / 52)));
   const model = {
     range,
     stage: range,
-    p,
-    role: s.p.curto,
-    area: data.disc[items[0]?.disc]?.curto,
-    step: 1,
+
+    topic: stageTopic(range, s),
+    technical: Boolean(items[0]?.group),
+    priority: moments[0],
+    highlights: moments.slice(0, limit),
+
     buckets,
     channels,
     moments,
     total,
-    met: total - channels[2].total,
-    gaps: channels[2].total,
-    prevTotal: null,
+    met: items.filter((c) => numeric(c.v) && c.v >= c.target).length,
+
   };
   const openId = hoverId ?? focusId ?? pinnedId;
-  useEffect(() => {
-    if (!status) return;
-    const timer = window.setTimeout(() => setStatus(null), 2200);
-    return () => window.clearTimeout(timer);
-  }, [status]);
   const handlers = {
     openId: model.moments.some((m) => m.id === openId) ? openId : null,
     pinnedId,
@@ -1174,8 +1084,10 @@ export function RevenueStory({ s, p, go, open, copy }) {
   };
   const changeRange = (next) => {
     setRange(next);
+    if (!s.required.some((c) => c.relation === next && numeric(c.v))) changePanel(0);
     setPinnedId(null);
-    onRangeChange?.(next);
+    setHoverId(null);
+    setFocusId(null);
   };
   const copySummary = () => copy();
   const downloadCsv = () => open({ kind: "export" });
@@ -1210,17 +1122,20 @@ export function RevenueStory({ s, p, go, open, copy }) {
               aria-live="polite"
               className="hidden text-muted-foreground text-xs @2xl:inline"
             >
-              {p.demo ? "Demonstração" : "Olá, " + p.name.split(/\s+/)[0]}
+              {p.demo ? "Painel de competências" : "Olá, " + p.name.split(/\s+/)[0]}
             </span>
+            <button type="button" aria-label="Entender o painel" title="Como funciona" className="story-link justify-center size-8 shrink-0 rounded-full hover:bg-accent" onClick={() => go("ajuda")}>
+              <CircleHelpIcon size={16} />
+            </button>
             <ThemeSlot />
             <Menu>
               <MenuTrigger
                 render={
-                  <Button className={pressable} size="sm" variant="outline" />
+                  <Button aria-label="Exportar" className={pressable} size="sm" variant="outline" />
                 }
               >
                 <DownloadIcon />
-                Exportar
+                <span className="export-label">Exportar</span>
                 <ChevronDownIcon className="-me-0.5 opacity-60" />
               </MenuTrigger>
               <MenuPopup align="end" className="min-w-48">
@@ -1235,42 +1150,47 @@ export function RevenueStory({ s, p, go, open, copy }) {
               </MenuPopup>
             </Menu>
           </header>
-          <main className="min-h-0 flex-1 overflow-y-auto">
+          <main className="min-h-0 flex-1">
             <div
-              data-count={pages}
+              data-count={pages} data-empty={!total}
               data-page={activePanel}
-              className="story-content @container mx-auto flex min-h-full max-w-[1280px] flex-col @5xl:h-full gap-5 px-4 pt-5 pb-6 @3xl:px-7 @3xl:pt-6"
+              className="story-content @container mx-auto flex h-full min-h-0 max-w-[1280px] flex-col gap-5 px-4 pt-5 pb-6 @3xl:px-7 @3xl:pt-6"
             >
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-                  <p className="text-muted-foreground text-xs tabular-nums">
-                    <span className="journey">
-                      <b className="font-medium text-foreground">
-                        {s.done} de {s.required.length}
-                      </b>{" "}
-                      respondidas ·{" "}
-                      <button
-                        className="cursor-pointer hover:underline"
-                        onClick={() => go("jornada")}
-                      >
-                        Minha jornada
-                      </button>
-                    </span>
-                  </p>
+              <div className="overview-intro">
+                <div className="overview-progress">
+                  <div className="journey">
+                    <div className="profile-context">
+                      <strong>{p.demo ? "Demonstração" : p.name}</strong>
+                      <span>{s.p.curto} · {levels[p.nivel]}{p.project && " · " + p.project}</span>
+                    </div>
+                    <div className="progress-line">
+                      <progress value={s.done} max={s.required.length} aria-label="Progresso da avaliação" />
+                      <span>{s.done} de {s.required.length} respondidas</span>
+                      <button className="story-link" onClick={() => go("jornada")}>Minha jornada <ChevronRightIcon size={14} /></button>
+                    </div>
+                  </div>
+                  <Button size="sm" onClick={next.run}>{next.label}<ArrowRightIcon /></Button>
+                </div>
+                <div className="stage-line">
+                  <Summary model={model} />
                   <RangeSwitch onChange={changeRange} value={range} />
                 </div>
-                {(pages === 1 ||
-                  (pages === 2 && activePanel === 0 && height > 660) ||
-                  (pages === 3 && activePanel === 0)) && (
-                  <Summary model={model} />
-                )}
               </div>
-
+              {!total ? (
+                <div className="empty-stage">
+                  <h3 className="font-medium">{items.some(c => c.me == null) ? "Avalie as competências desta etapa" : "Sem notas nesta etapa"}</h3>
+                  <p>{items.some(c => c.me == null) ? "Escolha o nível que descreve sua prática para comparar com o esperado." : "Respostas sem vivência contam no progresso e ficam fora do gráfico."}</p>
+                  <Button variant="outline" onClick={() => go("competencias", range)}>
+                    {items.some(c => c.me == null) ? "Avaliar esta etapa" : "Revisar esta etapa"}
+                  </Button>
+                </div>
+              ) : (
               <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-7 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:grid-rows-[minmax(0,1fr)]">
                 {(pages === 1 ||
                   (pages === 2 && !activePanel) ||
                   (pages === 3 && activePanel === 1)) && (
                   <StoryChart
+                    key={range}
                     cardId={cardId}
                     handlers={handlers}
                     model={model}
@@ -1278,14 +1198,15 @@ export function RevenueStory({ s, p, go, open, copy }) {
                 )}
                 {(pages === 1 ||
                   activePanel === pages - 1 ||
-                  (pages === 3 && !activePanel && height > 460)) && (
+                  (pages === 3 && !activePanel)) && (
                   <div className="story-detail flex min-h-0 min-w-0 flex-col gap-5 border-t pt-6 @4xl:border-t-0 @4xl:border-l @4xl:pt-0 @4xl:ps-7">
-                    {(pages !== 3 || height <= 460 || activePanel === 0) && (
+                    {(pages !== 3 || activePanel === 0) && (
                       <Breakdown model={model} />
                     )}
                     {(pages !== 3 || activePanel > 0) && (
                       <MomentList
-                        cardId={cardId}
+                        go={go}
+                        open={open}
                         handlers={handlers}
                         model={model}
                       />
@@ -1293,9 +1214,10 @@ export function RevenueStory({ s, p, go, open, copy }) {
                   </div>
                 )}
               </div>
+              )}
             </div>
           </main>
-          <Pager index={activePanel} total={pages} set={changePanel} />
+          {total > 0 && <Pager index={activePanel} total={pages} set={changePanel} labels={pages === 3 ? ["Resumo", "Gráfico", "Competências"] : ["Gráfico", "Detalhes da etapa"]} />}
         </div>
       </div>
 

@@ -60,7 +60,7 @@ const categories = [
   ["Primeiros passos", "Quem participa e quais áreas são avaliadas"],
   ["Jornada", "Casa, ponte e competências básicas"],
   ["Avaliação", "Níveis e notas esperadas"],
-  ["Resultados", "Como interpretar a teia"],
+  ["Resultados", "Como ler o gráfico e escolher o que praticar"],
   ["Construção", "Stack técnica e atuação com IA"],
   ["Liderança", "Revisão e privacidade"],
 ].map(([name, description], i) => ({
@@ -70,7 +70,14 @@ const categories = [
   icon: Object.keys(icons)[i],
   tone: Object.keys(toneTile)[i],
 }));
+const guidance = {
+  0: ["Como começar minha avaliação?", "Na Visão geral, a demonstração mostra um exemplo. Selecione Iniciar autoavaliação, informe seu papel e escolha o nível que melhor descreve sua prática. As respostas ficam nesta aba."],
+  2: ["O que são Base, Casa, Ponte e Básico?", "Base reúne fundamentos de IA. Casa é a sua área principal. Ponte indica a área que você está aprendendo a dominar. Básico reúne o essencial das demais áreas. Em Minha jornada, abra uma etapa para ver suas competências."],
+  4: ["O que significa alvo?", "O alvo é o nível esperado para uma competência no seu papel e nível profissional. Uma nota igual ao alvo está no esperado. Acima dele, é um ponto forte. Abaixo, é uma oportunidade de desenvolvimento."],
+  5: ["Como ler o gráfico de notas?", "Escolha uma etapa na Visão geral. A linha contínua mostra a nota e a tracejada mostra o alvo. Se houver nota da liderança, ela tem prioridade. Respostas sem vivência contam no progresso, mas não viram nota. Abra o Plano de evolução para ver o que praticar."],
+};
 const articles = data.como
+  .map((item, i) => guidance[i] ?? item)
   .map(([title, text], i) => ({
     id: String(i),
     title,
