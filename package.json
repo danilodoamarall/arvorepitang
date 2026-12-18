@@ -25,6 +25,7 @@
     "test:portals": "node --test --experimental-strip-types scripts/test-portals.mjs",
     "test:export": "node scripts/test-export.mjs",
     "test:hmr": "node scripts/test-studio-hmr.mjs",
+    "stage:pitang": "node --test scripts/test-pour-hero.mjs scripts/test-pitang-panel.mjs && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && node scripts/stage-pitang.mjs",
     "test:browser": "node --test scripts/test-studio-browser.mjs",
     "verify:release": "npm run verify && npm run test:hmr && npm audit --audit-level=high && npm audit --prefix vendor/devl --audit-level=high && npm run check:stable",
     "check:stable": "node scripts/check-stable.mjs",

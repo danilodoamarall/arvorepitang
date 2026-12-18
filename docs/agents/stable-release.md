@@ -1,5 +1,11 @@
 # Versão estável do Canvas para equipes
 
+## Aplicação Pitang na Vercel
+
+A publicação independente da Pitang dispensa o manifesto de equipe do Canvas. Use Node 24, `npm run verify` e `npm run test:hmr` para validar a versão. Com o build verificado em `out`, execute `npm run stage:pitang`. O comando testa o fluxo, audita as duas árvores e gera uma pasta temporária com a aplicação e a função de convites. Dentro dessa pasta, execute `vercel link --yes --project arvorepitang` no escopo da equipe e `vercel deploy --prod`. Os convites exigem `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` na Vercel.
+
+## Publicação do Canvas Studio
+
 Somente uma versão estável pode seguir para publicação. Os comandos `npm run deploy` e `npm run upload` exigem o preflight e `npm run verify:release`. A verificação não publica. A conta, o domínio e a configuração de produção precisam pertencer ao responsável pela entrega. O projeto de origem contém configuração de outro produto. Nunca a reutilize sem revisão.
 
 ## Resultado local de 16 de dezembro de 2026

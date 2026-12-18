@@ -135,7 +135,7 @@ export function IntakeSurvey() {
   };
 
   function focusStage(node: HTMLDivElement | null) {
-    if (!node || node.contains(document.activeElement)) return;
+    if (!draft || !node || node.contains(document.activeElement)) return;
     (node.querySelector("textarea") ?? node).focus({ preventScroll: true });
   }
 
@@ -153,6 +153,7 @@ export function IntakeSurvey() {
   return (
     <section
       aria-label="Autoavaliação da Pitang"
+      inert={!draft}
       className="mx-auto w-full max-w-[640px] overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs/5"
       onKeyDown={onKeyDown}
     >

@@ -21,6 +21,8 @@ Use Node 24 with `npm ci` and the Playwright Chromium headless shell. Before dec
 
 ### Stable team release
 
+The standalone Pitang app on Vercel uses `npm run stage:pitang` after the verified static build. It does not publish Canvas Studio or the Worker and does not require the Canvas team evidence manifest. The following procedure applies to Canvas team releases.
+
 Only a stable team build may be published. Follow [the release procedure](docs/agents/stable-release.md). Require `npm run verify:release` for the candidate commit, including both dependency audits and `check:stable`. Report a blocked release separately from local test results. Never manufacture reviewer records, bypass the npm checks with a direct upload, or count a local file transfer as shared storage.
 
 <!-- BEGIN:nextjs-agent-rules -->
